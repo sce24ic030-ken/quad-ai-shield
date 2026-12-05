@@ -105,7 +105,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.quadai.shield.R
 import com.quadai.shield.IncomingMessage
 import com.quadai.shield.data.AnalysisResult
-import com.quadai.shield.data.AnalysisSource
 import com.quadai.shield.data.RiskLevel
 import com.quadai.shield.data.RiskSignal
 import com.quadai.shield.data.Sample
@@ -149,13 +148,11 @@ fun AnalyzeRoute(
 
     AnalyzeScreen(
         state = state,
-        aiAvailable = viewModel.aiAvailable,
         selectedTab = selectedTab,
         onTabSelected = { selectedTab = it },
         onTextChange = viewModel::onTextChange,
         onClear = viewModel::clear,
         onAnalyze = viewModel::analyze,
-        onExplain = viewModel::explainWithAi,
         onSample = viewModel::useSample,
         onTrySample = { sample ->
             viewModel.useSample(sample)
@@ -167,11 +164,9 @@ fun AnalyzeRoute(
 @Composable
 fun AnalyzeScreen(
     state: AnalyzeUiState,
-    aiAvailable: Boolean,
     onTextChange: (String) -> Unit,
     onClear: () -> Unit,
     onAnalyze: () -> Unit,
-    onExplain: () -> Unit,
     onSample: (Sample) -> Unit,
     modifier: Modifier = Modifier,
     selectedTab: AppTab = AppTab.CHECK,
@@ -229,10 +224,6 @@ fun AnalyzeScreen(
                             ResultCard(
                                 result = result,
                                 message = state.text,
-                                aiAvailable = aiAvailable,
-                                isExplaining = state.isExplaining,
-                                aiFailed = state.aiFailed,
-                                onExplain = onExplain,
                                 onReadAloud = { speech.speak(result.spokenText(context)) },
                                 onCheckAnother = {
                                     onClear()
@@ -581,10 +572,6 @@ private fun CheckRow(@StringRes textRes: Int) {
 private fun ResultCard(
     result: AnalysisResult,
     message: String,
-    aiAvailable: Boolean,
-    isExplaining: Boolean,
-    aiFailed: Boolean,
-    onExplain: () -> Unit,
     onReadAloud: () -> Unit,
     onCheckAnother: () -> Unit,
 ) {
@@ -687,6 +674,37 @@ private fun ResultCard(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+
+            val hasUrl = message.contains("http://", ignoreCase = true) ||
+                message.contains("https://", ignoreCase = true) ||
+                message.contains("www.", ignoreCase = true) ||
+                result.signals.any {
+                    it.id == "link" || it.id == "shortener" || it.id == "suspicious_link"
+                }
+            if (result.level == RiskLevel.HIGH && !hasUrl) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(50),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.no_link_proof),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                }
+            }
 
             if (message.isNotBlank()) {
                 Surface(
@@ -800,54 +818,16 @@ private fun ResultCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
-                    imageVector = if (result.source == AnalysisSource.GEMINI) {
-                        Icons.Filled.Info
-                    } else {
-                        Icons.Filled.CheckCircle
-                    },
+                    imageVector = Icons.Filled.CheckCircle,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    text = stringResource(
-                        if (result.source == AnalysisSource.GEMINI) {
-                            R.string.source_gemini
-                        } else {
-                            R.string.source_on_device
-                        },
-                    ),
+                    text = stringResource(R.string.source_on_device),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
-                )
-                if (aiAvailable) {
-                    TextButton(
-                        onClick = onExplain,
-                        enabled = !isExplaining,
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag(TestTags.AI_BUTTON),
-                    ) {
-                        if (isExplaining) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp,
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.explaining_ai))
-                        } else {
-                            Text(stringResource(R.string.explain_ai))
-                        }
-                    }
-                }
-            }
-
-            if (aiFailed) {
-                Text(
-                    text = stringResource(R.string.ai_error),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
                 )
             }
 
@@ -1311,11 +1291,9 @@ fun AnalyzeScreenPreview() {
     QuadShieldTheme(darkTheme = false) {
         AnalyzeScreen(
             state = AnalyzeUiState(text = Sample.DIGITAL_ARREST.text, result = previewResult),
-            aiAvailable = true,
             onTextChange = {},
             onClear = {},
             onAnalyze = {},
-            onExplain = {},
             onSample = {},
         )
     }
@@ -1332,11 +1310,9 @@ fun AnalyzeScreenDarkPreview() {
     QuadShieldTheme(darkTheme = true) {
         AnalyzeScreen(
             state = AnalyzeUiState(text = Sample.UPI_REFUND.text, result = previewResult),
-            aiAvailable = true,
             onTextChange = {},
             onClear = {},
             onAnalyze = {},
-            onExplain = {},
             onSample = {},
         )
     }

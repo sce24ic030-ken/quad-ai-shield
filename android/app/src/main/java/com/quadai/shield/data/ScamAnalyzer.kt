@@ -7,7 +7,7 @@ import java.util.Locale
  *
  * Everything here runs on the device. It deliberately uses explainable rules
  * instead of a black-box model so a user can see exactly why a message was
- * flagged. Optional Gemini explanations are layered on top by the ViewModel.
+ * flagged.
  *
  * The engine is built around the tactics that recur in real Indian SMS and
  * WhatsApp fraud: fake authority, urgency, payment pressure, credential
@@ -290,7 +290,7 @@ class ScamAnalyzer {
                         detail = "The message points to " +
                             links.unknownHosts.take(3).joinToString(", ") +
                             ". Verify the domain before tapping.",
-                        weight = 10,
+                        weight = 20,
                     ),
                 )
             }

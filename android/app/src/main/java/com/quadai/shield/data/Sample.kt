@@ -19,6 +19,11 @@ enum class Sample(
         chipLabelRes = R.string.chip_upi_refund,
         text = "Dear customer, your ₹2,499 UPI payment failed. To get a refund, approve the collect request from 98765 43210 or scan this QR code within 10 minutes. — Paytm Support",
     ),
+    AI_WRITTEN(
+        labelRes = R.string.sample_ai_written,
+        chipLabelRes = R.string.chip_ai_written,
+        text = "Good afternoon. This is Inspector R. Menon from the Cyber Crime Division, Bengaluru. A parcel booked in your name was intercepted this morning with three passports and a debit card. A money laundering case has been registered. To complete verification, please transfer Rs 95,000 to the government escrow account. The amount is refundable after clearance. This is a sealed investigation, so kindly do not tell your family or bank staff.",
+    ),
     COURIER(
         labelRes = R.string.sample_courier,
         chipLabelRes = R.string.chip_courier,

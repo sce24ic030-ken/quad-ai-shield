@@ -5,8 +5,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val aiProxyUrl: String = (project.findProperty("AI_PROXY_URL") as String?) ?: ""
-
 android {
     namespace = "com.quadai.shield"
     compileSdk = 36
@@ -21,11 +19,6 @@ android {
     }
 
     buildTypes {
-        debug {
-            // Local proxy for the emulator. Never contains an API key.
-            val debugProxy = aiProxyUrl.ifBlank { "http://10.0.2.2:3000/api/analyze" }
-            buildConfigField("String", "AI_PROXY_URL", "\"$debugProxy\"")
-        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -33,7 +26,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            buildConfigField("String", "AI_PROXY_URL", "\"$aiProxyUrl\"")
         }
     }
 
@@ -44,7 +36,6 @@ android {
 
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 
     packaging {

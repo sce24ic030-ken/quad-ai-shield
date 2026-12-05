@@ -35,17 +35,18 @@ Share, Quad AI Shield. It opens straight on the result — no intro, no typing."
 *(Repeat the share intent.)* "One tap, and the check is done."
 
 **1:16 — The proof**
-"Now airplane mode on. Same message. Same STOP. The core check runs on-device —
-private, instant, offline."
+"Here's the newer scam: perfect English, no link, no typos. Still STOP. Now
+airplane mode on. Same message. Same STOP. The core check runs on-device —
+private, instant, offline, with no internet permission in the release APK."
 
 **1:26 — The false-positive proof**
 "Now a genuine OTP alert. NO OBVIOUS SCAM. It doesn't cry wolf. And a real
 hdfcbank.com link is not called dangerous — only the look-alike domain is."
 
-**1:36 — AI + security**
-"The Android app adds an optional Gemini explanation through a server-side
-proxy. The key never ships in the APK, and the AI button only appears when a
-proxy is configured. That's the AI, the privacy, and the safety."
+**1:36 — The security proof**
+"The release APK requests no internet permission. No key, no server, no SDK, no
+account. The verdict, the link check, the playbook, and the complaint pack all
+run on the phone."
 
 **1:46 — Close**
 "Spot it. Stop it. Before it costs anything. That's Quad AI Shield."
@@ -60,18 +61,21 @@ Call monitoring needs permissions and audio access that would hurt privacy and
 reliability. The message is where the approach actually happens.
 
 **Is the AI doing the detection?**
-The on-device engine is explainable rules, so it works offline and never
-hallucinates a verdict. Gemini adds reasoning on demand, and the UI labels which
-result you are seeing. The APK carries no key.
+No. The app is deliberately deterministic: explainable rules, with no LLM in the
+verdict path. That is why it works in airplane mode, cannot hallucinate a
+verdict, and cannot be prompt-injected. The AI-written sample shows the rules
+catch the con without a model.
 
 **What makes this different from every scam checker?**
 The script. We don't stop at "suspicious" — we show the three-step play this scam
 family runs next, in the words scammers use, and build a complaint-ready evidence
-pack in one tap. Detection is everywhere; intervention is the gap.
+pack in one tap. Detection is everywhere; intervention is the gap. And because
+AI can now write a flawless, link-free message, we score the con — authority,
+secrecy, payment — not the typos. The AI-written sample proves it.
 
 **What about false positives?**
 That is our strongest test case: a genuine "Do not share this OTP" alert must
-stay safe, and a real bank domain must not be flagged. Both are in the 35-test
+stay safe, and a real bank domain must not be flagged. Both are in the 37-test
 suite and in the live demo.
 
 **What makes this production-ready rather than a demo?**

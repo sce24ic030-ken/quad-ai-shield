@@ -28,6 +28,13 @@ they use: keep you on the line, move your money, demand the OTP. It also builds 
 **complaint-ready evidence pack** in one tap: timestamp, risk level, the message,
 the red flags, and the next step.
 
+**Why AI-written scams don't slip through**
+
+The newer scam has no typos and often no link. So the engine scores the con —
+authority, secrecy, payment pressure — not the spelling. Tap **AI-written** in the
+app: perfect English, no link, still **HIGH RISK**. AI can fix the grammar; it
+can't hide what the scam is doing.
+
 **Built for real people, not demos**
 
 - A giant **STOP / BE CAREFUL / NO OBVIOUS SCAM** verdict
@@ -38,7 +45,8 @@ the red flags, and the next step.
 - **One tap to 1930**, India's cyber-fraud helpline
 - **Share warning** to send the verdict to a family member
 - **Complaint summary** with the message and named red flags
-- Works **offline** — the core check never needs a network
+- **Works offline** — the core check never needs a network, and the release APK
+  requests **no internet permission**
 
 **It checks the link, not just the words**
 
@@ -47,9 +55,8 @@ Shorteners, raw IPs, throwaway domains, `@` tricks, and look-alikes such as
 
 **How it's built**
 
-Kotlin + Jetpack Compose, an explainable on-device rule engine with 35 JVM tests
-and 4 Compose UI tests, plus an optional Gemini explanation through a server-side
-proxy — so no API key ever ships in the APK.
+Kotlin + Jetpack Compose, an explainable on-device rule engine with 37 JVM tests
+and 4 Compose UI tests. No server, no API key, no network permission, no account.
 
 The web demo runs entirely in your browser:
 https://sce24ic030-ken.github.io/quad-ai-shield/

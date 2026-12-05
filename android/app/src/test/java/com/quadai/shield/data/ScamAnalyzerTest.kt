@@ -22,6 +22,31 @@ class ScamAnalyzerTest {
     }
 
     @Test
+    fun `ai written scam with no link is still high risk`() {
+        val result = analyzer.analyze(
+            "Good afternoon. This is Inspector R. Menon from the Cyber Crime Division, Bengaluru. " +
+                "A parcel booked in your name was intercepted this morning with three passports and a debit card. " +
+                "A money laundering case has been registered. To complete verification, please transfer Rs 95,000 " +
+                "to the government escrow account. The amount is refundable after clearance. This is a sealed " +
+                "investigation, so kindly do not tell your family or bank staff.",
+        )
+
+        assertEquals(RiskLevel.HIGH, result.level)
+        assertTrue(result.signals.any { it.id == "digital_arrest" })
+        assertTrue(result.signals.any { it.id == "payment" })
+        assertTrue(result.signals.any { it.id == "secrecy" })
+        assertTrue(result.signals.none { it.id == "link" || it.id == "shortener" || it.id == "suspicious_link" })
+    }
+
+    @Test
+    fun `bare unknown link is caution not safe`() {
+        val result = analyzer.analyze("https://example.com")
+
+        assertEquals(RiskLevel.CAUTION, result.level)
+        assertTrue(result.signals.any { it.id == "link" })
+    }
+
+    @Test
     fun `explicit otp request is flagged`() {
         val result = analyzer.analyze(
             "Please share the OTP you received to verify your account.",

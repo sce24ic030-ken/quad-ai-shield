@@ -16,13 +16,6 @@ android/captures/
 *.apk
 *.aab
 
-# Node / Next.js
-server/node_modules/
-server/.next/
-server/out/
-server/.vercel/
-npm-debug.log*
-
 # IDE / OS
 .idea/
 .DS_Store

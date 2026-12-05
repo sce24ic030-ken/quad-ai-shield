@@ -61,7 +61,17 @@ OTP/PIN/CVV requests, impersonation, and — importantly — **the link itself**
 `LinkInspector` decodes `hxxp`, `[.]`, and `(dot)` disguises, then separates
 official domains from shorteners, raw IPs, throwaway TLDs, and look-alikes such
 as `sbi-kyc-verify.xyz`. A genuine link to `hdfcbank.com` is not treated as a
-red flag; a look-alike is named in the result.
+red flag; a look-alike is named in the result. A bare unknown link now scores
+CAUTION on its own, so a link-only SMS can never come back SAFE.
+
+### Why perfect English doesn't help the scammer
+
+AI has removed the old tells: typos, ALL CAPS, and often the link itself. So the
+engine does not score the spelling. It scores the con — fake authority, secrecy,
+payment pressure, urgency, remote access — which is the part an AI still has to
+use to move money. The **AI-written** example in the app is fluent, has no link,
+and still reaches **HIGH RISK**. That is the second differentiator: not just
+"the scammer's next move", but **the con, not the grammar**.
 
 ## The differentiator: the scammer's next move
 
@@ -87,8 +97,8 @@ retyping anything.
 | **Text-selection menu** | Android's `PROCESS_TEXT` action adds "Quad AI Shield" beside Copy. |
 | **Arbitrary messages** | 20+ weighted rules and domain inspection, not just six canned samples. |
 | **No false alarm on genuine OTPs** | Request-verb matching and negation guards keep "Do not share this OTP" safe. |
-| **Honest AI labelling** | The on-device result is the default; Gemini is an optional online explanation with a visible source label. |
-| **Offline by default** | The core check never needs a network, an account, or a key. |
+| **AI-written scams** | Perfect English, no typos, no link — the tactics still score HIGH. Tap **AI-written** to see it. |
+| **100% offline** | No account, no upload, no analytics, and **no internet permission** in the APK. |
 | **Single exported activity** | The share filters accept `text/plain` only; no other component is exported. |
 
 
@@ -110,17 +120,16 @@ retyping anything.
 
 1. Launch the app — the **Quad AI** wordmark and title card animate in.
 2. Tap **Digital arrest** → giant **STOP**, the tactics, and 1930 guidance.
-3. Tap **Read aloud** → the verdict is spoken.
-4. Tap **Call 1930** → the dialer opens pre-filled with 1930.
-5. Turn on airplane mode, paste the same message → still **STOP** (offline proof).
-6. Tap **KYC scam** → the account threat, the look-alike domain, and the
+3. Tap **AI-written** → perfect English, no link, no typos, still **STOP**.
+4. Tap **Read aloud** → the verdict is spoken.
+5. Tap **Call 1930** → the dialer opens pre-filled with 1930.
+6. Turn on airplane mode, paste the same message → still **STOP** (offline proof).
+7. Tap **KYC scam** → the account threat, the look-alike domain, and the
    credential request are named separately.
-7. Paste a genuine OTP alert → **NO OBVIOUS SCAM**, proving it does not cry wolf.
-8. Share a message from WhatsApp into the app → it opens directly on the result.
-9. Tap **Scam types** → six families; tap one to load its example into the checker.
-10. Tap **Helplines** → call 1930, report online, and the first-hour checklist.
-11. Tap **AI explanation** with the proxy running → Gemini returns the same
-    structured verdict, labelled honestly as AI.
+8. Paste a genuine OTP alert → **NO OBVIOUS SCAM**, proving it does not cry wolf.
+9. Share a message from WhatsApp into the app → it opens directly on the result.
+10. Tap **Scam types** → six families; tap one to load its example into the checker.
+11. Tap **Helplines** → call 1930, report online, and the first-hour checklist.
 
 ## Architecture
 
@@ -128,7 +137,7 @@ retyping anything.
 ┌──────────────────────────────────────┐
 │ Android app — Kotlin + Compose       │
 │                                      │
-│ ScamAnalyzer (on-device, pure Kt)    │  instant · private · offline
+│ ScamAnalyzer (pure Kotlin)           │  instant · private · offline
 │   ├─ 20+ weighted, explainable rules │
 │   ├─ LinkInspector                   │
 │   │    official allowlist · shortener│
@@ -138,21 +147,13 @@ retyping anything.
 │   └─ huge verdict + TTS + 1930       │
 │                                      │
 │ Share sheet / PROCESS_TEXT intake    │
-│ Optional: Gemini deep scan           │
-└───────────────┬──────────────────────┘
-                │ HTTPS · no key in APK
-                ▼
-┌──────────────────────────────────────┐
-│ Next.js proxy (server/)              │
-│ GEMINI_API_KEY stays server-side     │
-│ Zod validation · rate limit · CSP    │
-└───────────────┬──────────────────────┘
-                ▼
-         Google Gemini API
+│ No network permission · no SDK key   │
+└──────────────────────────────────────┘
 ```
 
-The on-device engine is the product. Gemini is an optional reasoning layer, so
-the app stays useful with no network, no key, and no third party.
+Everything is on the device: the verdict, the link inspection, the playbook, the
+complaint pack, and read-aloud. There is no server, no AI service, no account,
+and no network code to fail.
 
 ## Repository layout
 
@@ -163,10 +164,9 @@ android/                       Android app (Kotlin, Jetpack Compose)
     ui/analyze/                screen, ViewModel, tabs, test tags
     ui/theme/                  Quad AI palette, Archivo Black, type scale
     ui/IntroScreen.kt          animated product title card
-  app/src/test/                35 pure JVM tests (rules, links, playbook, report)
+  app/src/test/                37 pure JVM tests (rules, links, playbook, report)
   app/src/androidTest/         4 Compose UI tests
 docs/                          deployed web check (GitHub Pages) + evaluation
-server/                        Next.js Gemini proxy
 .github/workflows/             CI: unit tests + Android lint
 ```
 
@@ -183,34 +183,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Open `android/` in Android Studio and press Run.
 
-### Optional: Gemini deep scan
-
-```bash
-cd server
-npm install
-# add GEMINI_API_KEY to .env.local (never commit it)
-npm run dev
-```
-
-The debug build points at `http://10.0.2.2:3000/api/analyze`, which is how the
-emulator reaches the host. For a deployed proxy:
-
-```bash
-./gradlew assembleDebug -PAI_PROXY_URL=https://your-proxy.example.com/api/analyze
-```
-
-The published APK is deliberately built without a proxy URL. It is fully
-offline, and the AI button is hidden rather than failing when tapped. Build with
-`-PAI_PROXY_URL` to enable the optional Gemini explanation.
-
-Release builds only accept HTTPS. Cleartext is allowed only in the debug
-manifest, and only for `10.0.2.2` / `localhost`.
-
 ## Test
 
 ```bash
 cd android
-./gradlew testDebugUnitTest          # 35 JVM tests
+./gradlew testDebugUnitTest          # 37 JVM tests
 ./gradlew connectedDebugAndroidTest  # 4 Compose UI tests
 ./gradlew lintDebug                  # Android Lint
 ```
@@ -222,17 +199,20 @@ stays safe.
 
 ## Security and privacy
 
-- **No API key in the APK.** The Android client only knows a proxy URL.
-- **On-device by default.** The message leaves the phone only when the user
-  explicitly runs the AI deep scan.
+- **No network permission.** The manifest does not request `INTERNET` in any
+  build, so a message cannot leave the phone even if a code path tried. Verify
+  with `aapt2 dump permissions quad-ai-shield.apk`.
+- **No key, no server, no SDK.** There is no AI proxy, no API key, no analytics,
+  no ads, and no third-party network SDK in the app.
+- **On-device by design.** Rules, link inspection, playbook, complaint pack, and
+  read-aloud all run locally.
 - **Secrets ignored by git.** `Ken.txt`, `.env.local`, `local.properties`,
   keystores, and build artifacts are excluded.
-- **Bounded input.** 4,000 characters on both client and proxy (Zod).
-- **Rate limiting.** 12 requests per IP per minute; HTTP 429 without internals.
-- **Prompt-injection resistance.** User text is wrapped as untrusted evidence.
-- **Android hardening.** `allowBackup=false`, cleartext disabled by default,
-  debug-only network exception, and one exported activity whose filters accept
-  `text/plain` only.
+- **Bounded input.** The checker accepts at most 4,000 characters.
+- **No prompt-injection surface.** There is no LLM in the verdict path, so user
+  text cannot rewrite the instructions or the result.
+- **Android hardening.** `allowBackup=false`, one exported activity whose
+  filters accept `text/plain` only, and no cleartext/network configuration.
 - **Web demo is client-side only.** No message is uploaded.
 
 ## The six review criteria
@@ -240,9 +220,9 @@ stays safe.
 | Criterion | Where to look |
 | --- | --- |
 | **Code quality** | Clear `data` / `ui` split, immutable models, small composables, explainable rules, KDoc on non-obvious logic |
-| **Security** | Server-side key, input caps, rate limit, `allowBackup=false`, cleartext policy, no secret in git |
-| **Efficiency** | Offline-first, rules on `Dispatchers.Default`, no network by default, bounded output, ~11 MB APK |
-| **Testing** | 35 JVM tests (25 rules + 6 link-inspector + 4 playbook/report) + 4 Compose UI tests, including the legitimate-OTP false-positive guard and CI |
+| **Security** | No network permission, no key or server, input cap, `allowBackup=false`, one exported `text/plain` activity, no secret in git |
+| **Efficiency** | Fully offline, rules on `Dispatchers.Default`, bounded output, ~1.4 MB APK, R8 + resource shrinking |
+| **Testing** | 37 JVM tests (27 rules + 6 link-inspector + 4 playbook/report) + 4 Compose UI tests, including the legitimate-OTP false-positive guard and CI |
 | **Accessibility** | Giant verdict, TTS read-aloud, TalkBack semantics, live region, 48dp targets, text scaling, no color-only meaning |
 | **Problem alignment** | Approach stage, SMS/WhatsApp channel, six PS categories, 1930 / cybercrime.gov.in, elderly-first UX |
 

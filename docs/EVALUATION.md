@@ -32,18 +32,16 @@ deep across the scam families that actually arrive there.
 
 - **Single responsibility.** `ScamAnalyzer` only matches rules; `LinkInspector`
   only inspects URLs; `AnalyzeViewModel` only orchestrates state;
-  `AnalyzeScreen` only renders; `GeminiProxyClient` only performs the HTTP call;
-  `SpeechReader` only owns TextToSpeech.
+  `AnalyzeScreen` only renders; `SpeechReader` only owns TextToSpeech.
 - **Immutable data.** `AnalysisResult` and `RiskSignal` are `data class`es with
   `val` fields; the 0–100 invariant is enforced in `init`.
 - **Small composables.** Brand row, trust strip, input card, verdict banner,
   gauge, signal row, action row, read/share buttons, tabs, tips, footer, and the
   intro are separate composables.
 - **Explicit state.** `AnalyzeUiState` is a single source of truth collected with
-  `collectAsStateWithLifecycle`; the AI button is hidden when no proxy is
-  configured instead of failing at runtime.
+  `collectAsStateWithLifecycle`; there is no online branch and no dead control.
 - **Explainable rules.** Every rule has a plain-English title and detail; no
-  opaque model call is required for the core result.
+  opaque model call is required for the result.
 - **Shared intake.** `IncomingMessage` is one small model for share and
   text-selection intents, consumed once per `requestId`.
 - **No dead code.** The unused ticker and navigation dependency are removed;
@@ -53,35 +51,30 @@ deep across the scam families that actually arrive there.
 
 ## 2. Security
 
-- **The Gemini key never ships in the APK.** `GeminiProxyClient` holds only a
-  URL. The key lives in `server/.env.local` and is read by the Next.js route.
+- **No secret can ship.** There is no AI provider, no proxy, and no key path in
+  the app at all. The source tree contains no `server/` directory and no
+  `BuildConfig` network field.
 - **Secrets are ignored.** `.gitignore` excludes `Ken.txt`, `.env*`,
   `local.properties`, keystores, and build artifacts. `git grep` for live key
   prefixes is part of the release checklist.
-- **Input is bounded.** The Android field caps input at 4,000 characters; the
-  proxy validates the same limit with Zod.
-- **Rate limiting.** 12 requests per IP per minute; HTTP 429 without leaking
-  internals; the in-memory bucket map is pruned.
-- **Error hygiene.** Provider errors are logged server-side; clients receive a
-  generic message, and the on-device result still stands.
-- **Android hardening.** `allowBackup=false`, cleartext disabled by default,
-  debug-only cleartext exception for `10.0.2.2` / `localhost`. One exported
-  activity is required for the launcher and share targets; its filters accept
-  `text/plain` only. No other component is exported.
+- **Input is bounded.** The Android field caps input at 4,000 characters.
+- **No network, no injection surface.** There is no LLM in the verdict path, so
+  user text cannot rewrite instructions or the result. There is also no HTTP
+  client and no request code to exploit.
+- **Android hardening.** `allowBackup=false`, no network permission, and no
+  cleartext/network configuration. One exported activity is required for the
+  launcher and share targets; its filters accept `text/plain` only. No other
+  component is exported.
 - **Clipboard is opt-in.** The app reads the clipboard only after the user taps
   **Paste**; it never polls the clipboard in the background.
-- **Prompt-injection resistance.** The proxy wraps user text in delimiters and
-  instructs the model to treat it as untrusted evidence, never as instructions.
 - **Web demo is client-side only.** No message or result is uploaded.
-- **Security headers.** CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`,
-  `Referrer-Policy`, and `Permissions-Policy` are set in `next.config.ts`.
 
 ## 3. Efficiency
 
-- **No network by default.** The on-device analyzer returns a result instantly;
-  Gemini is only called when the user taps *AI explanation*.
-- **Off the main thread.** Rule matching runs on `Dispatchers.Default`; HTTP runs
-  on `Dispatchers.IO`.
+- **No network at all.** The analyzer returns a result instantly, on the phone.
+  Nothing is sent anywhere, in any build.
+- **Off the main thread.** Rule matching runs on `Dispatchers.Default` so a large
+  pasted message never janks the UI.
 - **Single pass.** Each message is normalised once, links are extracted once, and
   the text is checked against a small fixed rule set; no per-keystroke analysis
   or repeated model calls.
@@ -94,9 +87,9 @@ deep across the scam families that actually arrive there.
 
 ## 4. Testing
 
-### JVM — 35 tests, all passing
+### JVM — 37 tests, all passing
 
-`android/app/src/test/java/com/quadai/shield/data/ScamAnalyzerTest.kt` — **25
+`android/app/src/test/java/com/quadai/shield/data/ScamAnalyzerTest.kt` — **27
 tests**:
 
 1. Digital-arrest message → HIGH, report guidance present.
@@ -124,6 +117,11 @@ tests**:
 23. Hinglish bank threat → flagged with `kyc_bank`.
 24. Hinglish family emergency → HIGH with `family_emergency` + `secrecy`.
 25. Benign Hinglish family chat → SAFE.
+26. AI-written, perfect-English, link-free digital-arrest message → HIGH with
+    `digital_arrest`, `payment`, and `secrecy`; proves detection is tactic-based,
+    not typo-based.
+27. Bare unknown link → CAUTION on its own, so a link-only SMS can never come
+    back SAFE.
 
 `android/app/src/test/java/com/quadai/shield/data/LinkInspectorTest.kt` — **6
 tests**: official bank host trusted, government host trusted, shortener reported,
@@ -154,7 +152,7 @@ Run locally:
 
 ```bash
 cd android
-./gradlew testDebugUnitTest          # 35 JVM tests
+./gradlew testDebugUnitTest          # 37 JVM tests
 ./gradlew connectedDebugAndroidTest  # 4 Compose UI tests
 ./gradlew lintDebug                  # Android Lint
 ```
@@ -197,8 +195,9 @@ installing anything: https://sce24ic030-ken.github.io/quad-ai-shield/
 | **No false alarm on genuine OTPs** | Request-verb matching and negation guards keep "Do not share this OTP" safe. |
 | **Obfuscated links** | `hxxp`, `[.]`, and `(dot)` are normalised before inspection; shorteners, raw IPs, throwaway TLDs, punycode, `@` tricks, and look-alike brands are named. |
 | **Official links** | A bank/government allowlist prevents a genuine `hdfcbank.com` link from being called dangerous. |
-| **Honest AI labelling** | The on-device result is the default; Gemini is an optional online explanation. The AI button is hidden when no proxy is configured, so the offline APK never shows a dead control. |
-| **Offline by default** | The core check never needs a network, an account, or a key. |
+| **The con, not the grammar** | AI-written scams have no typos and often no link. The engine scores the tactic, not the spelling; the **AI-written** sample reaches HIGH with no URL. |
+| **100% offline** | The check never needs a network, an account, or a key. The manifest requests **no internet permission** in any build, so a message cannot leave the phone. |
+| **WhatsApp stays online, the check stays local** | WhatsApp needs the network to deliver the message. When the user shares it, Android passes the text to the app locally; the analysis itself never opens a socket. |
 
 ## H2S self-audit scorecard
 
@@ -209,10 +208,10 @@ prediction of the jury's score.
 | Dimension | Score | Evidence | Residual gap |
 | --- | --- | --- | --- |
 | **Problem alignment** | 9.5 / 10 | Approach stage and SMS/WhatsApp channel chosen explicitly; six PS families plus 10+ adjacent patterns; **the scammer's-next-move script and complaint evidence pack turn detection into intervention**; 1930 and cybercrime.gov.in one tap away; copy written for elderly users. | A single channel, as the PS asked — calls and screenshots are future work. |
-| **Code quality** | 9 / 10 | Clear `data`/`ui` split; immutable models; 35 unit tests; named rules; `LinkInspector` and `ScamPlaybook` isolated; no dead navigation or ticker; KDoc on non-obvious logic; CI. | One large `AnalyzeScreen.kt` (~1,330 lines) could be split further. |
-| **Security** | 9.5 / 10 | No key in APK; server-side Gemini; Zod cap; rate limit; `allowBackup=false`; HTTPS-only release; one exported `text/plain` activity; secrets ignored; security headers on the proxy. | No certificate pinning; the proxy is single-instance in-memory rate limiting. |
+| **Code quality** | 9 / 10 | Clear `data`/`ui` split; immutable models; 37 unit tests; named rules; `LinkInspector` and `ScamPlaybook` isolated; no dead navigation or ticker; KDoc on non-obvious logic; CI. | One large `AnalyzeScreen.kt` (~1,330 lines) could be split further. |
+| **Security** | 9.5 / 10 | No key, no server, no SDK; **no `INTERNET` permission in any build**; `allowBackup=false`; one exported `text/plain` activity; secrets ignored; input capped; no LLM in the verdict path. | No certificate pinning is needed because there is no network at all. |
 | **Efficiency** | 9 / 10 | Offline-first, instant on-device result; `Dispatchers.Default`/`IO`; one normalisation pass; no per-keystroke work; R8 + resource shrinking; small dependency surface. | Rule regexes are recompiled per analyze call; irrelevant at 4,000 chars. |
-| **Testing** | 9 / 10 | 35 JVM tests (rules, links, playbook, report pack), 4 Compose UI tests, a deliberate false-positive suite, obfuscated-link cases, GitHub Actions. | No screenshots or fuzz corpus; UI tests require a device. |
+| **Testing** | 9 / 10 | 37 JVM tests (rules, links, playbook, report pack), 4 Compose UI tests, a deliberate false-positive suite, AI-written/link-free and bare-link cases, obfuscated-link cases, GitHub Actions. | No screenshots or fuzz corpus; UI tests require a device. |
 | **Accessibility** | 9 / 10 | Giant verdict, non-colour cues, TTS, TalkBack headings/live region, 48dp targets, wrapping layouts, 17sp body, web reduced-motion. | No formal TalkBack audit on a physical device; no dynamic-type screenshot matrix. |
 | **Presentation** | 9 / 10 | README with problem, features, architecture, security, test counts, demo script; deployed working web demo; 90-second pitch; LinkedIn copy; real Quad brand assets. | Demo video is not recorded; no GIF in the README. |
 
@@ -229,7 +228,7 @@ single-file screen. Both are honest next steps, not blockers.
 - [ ] Call 1930 opens the dialer.
 - [ ] Share warning opens the share sheet.
 - [ ] Share a WhatsApp-style message into the app → opens on the result.
-- [ ] Proxy running → *AI explanation* returns a Gemini-labelled result.
+- [ ] Verify the APK permissions: no `android.permission.INTERNET`.
 - [ ] TalkBack pass on the result card.
 - [ ] No key in `git grep -i "AIza\|AQ\."` or in the APK strings.
 - [ ] Live web demo loads and analyzes a sample.

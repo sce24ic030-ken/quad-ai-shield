@@ -20,6 +20,10 @@ const SAMPLES = [
     text: 'Dear customer, your ₹2,499 UPI payment failed. To get a refund, approve the collect request from 98765 43210 or scan this QR code within 10 minutes. — Paytm Support',
   },
   {
+    label: 'AI-written',
+    text: 'Good afternoon. This is Inspector R. Menon from the Cyber Crime Division, Bengaluru. A parcel booked in your name was intercepted this morning with three passports and a debit card. A money laundering case has been registered. To complete verification, please transfer ₹95,000 to the government escrow account. The amount is refundable after clearance. This is a sealed investigation, so kindly do not tell your family or bank staff.',
+  },
+  {
     label: 'Courier scam',
     text: 'India Post: Your parcel is held at customs because it contains illegal items. Pay ₹25 clearance fee at http://bit.ly/parcel-clear or your parcel will be destroyed and a case filed.',
   },
@@ -547,7 +551,7 @@ function analyze(raw) {
       id: 'link',
       title: 'Link in the message',
       detail: `The message points to ${links.unknown.slice(0, 3).join(', ')}. Verify the domain before tapping.`,
-      weight: 10,
+      weight: 20,
     });
   }
 

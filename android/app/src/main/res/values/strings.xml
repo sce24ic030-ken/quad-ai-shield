@@ -38,12 +38,15 @@
     <string name="sample_kyc">KYC scam</string>
     <string name="sample_family">Family emergency</string>
     <string name="sample_job">Job lure</string>
+    <string name="sample_ai_written">AI-written scam</string>
     <string name="chip_digital_arrest">Digital arrest</string>
     <string name="chip_upi_refund">UPI refund</string>
     <string name="chip_courier">Courier</string>
     <string name="chip_kyc">KYC</string>
     <string name="chip_family">Family</string>
     <string name="chip_job">Job</string>
+    <string name="chip_ai_written">AI-written</string>
+    <string name="no_link_proof">No link. No typos. Still caught.</string>
 
     <string name="tab_check">Check</string>
     <string name="tab_types">Scam types</string>
@@ -106,12 +109,8 @@
     <string name="share_warning">Share warning</string>
     <string name="share_title">Send this warning</string>
     <string name="share_body">Quad AI Shield warning: %1$s (risk score %2$d/100). First step: %3$s. Check suspicious messages before you pay: https://sce24ic030-ken.github.io/quad-ai-shield/</string>
-    <string name="source_on_device">Checked on-device · your message stayed private</string>
-    <string name="source_gemini">Deep-scanned with Gemini</string>
-    <string name="explain_ai">AI explanation (online)</string>
-    <string name="explaining_ai">Gemini is scanning…</string>
-    <string name="ai_error">The online scan is unavailable right now. Your on-device result still applies.</string>
-    <string name="privacy_note">Checks run on your phone. A message is sent to Gemini only when you choose the online scan.</string>
+    <string name="source_on_device">Checked on-device · your message never left your phone</string>
+    <string name="privacy_note">Every check runs on this phone. No account, no upload, no internet permission.</string>
     <string name="disclaimer">Guidance only, not legal advice. When in doubt, call 1930 or visit cybercrime.gov.in.</string>
 
     <string name="tips_title">Stay safe</string>
