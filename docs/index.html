@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quad AI Shield — Fraud Shield for SMS &amp; WhatsApp scams</title>
+  <meta name="description" content="Paste a suspicious SMS or WhatsApp message. Quad AI Shield spots digital arrest, KYC, courier, UPI and family-emergency scams on your device, then tells you exactly what to do." />
+  <meta name="theme-color" content="#a41034" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#checker">Skip to the checker</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 3v5c0 4.4-3 8.3-7 9.5C8 19.3 5 15.4 5 11V6l7-3z" />
+          <path d="M9.5 11.5l1.8 1.8 3.4-3.6" />
+        </svg>
+      </span>
+      <span class="brand__text">QUAD AI <em>SHIELD</em></span>
+    </div>
+    <span class="badge">PROMPTWARS</span>
+  </header>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <span>SPOT IT&nbsp;&nbsp;•&nbsp;&nbsp;STOP IT&nbsp;&nbsp;•&nbsp;&nbsp;BEFORE IT COSTS ANYTHING&nbsp;&nbsp;•&nbsp;&nbsp;WORKS OFFLINE&nbsp;&nbsp;•&nbsp;&nbsp;</span>
+      <span>SPOT IT&nbsp;&nbsp;•&nbsp;&nbsp;STOP IT&nbsp;&nbsp;•&nbsp;&nbsp;BEFORE IT COSTS ANYTHING&nbsp;&nbsp;•&nbsp;&nbsp;WORKS OFFLINE&nbsp;&nbsp;•&nbsp;&nbsp;</span>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <p class="kicker">FRAUD SHIELD · THE APPROACH</p>
+      <h1>Spot the scam before it <em>costs you.</em></h1>
+      <p class="lede">
+        Fraudsters reach you by SMS or WhatsApp, then hook you with fear, urgency,
+        and fake authority. Paste the message and Quad AI Shield checks the tactics
+        on your device, in seconds.
+      </p>
+    </section>
+
+    <section id="checker" class="card checker" aria-labelledby="checker-title">
+      <h2 id="checker-title" class="section-title">Check a suspicious message</h2>
+      <label class="field-label" for="message">Suspicious message</label>
+      <textarea
+        id="message"
+        maxlength="4000"
+        placeholder="Paste the SMS, WhatsApp message, or call transcript here…"
+        aria-describedby="char-count privacy-note"
+      ></textarea>
+      <div class="field-meta">
+        <span id="char-count">0 / 4000 characters</span>
+        <button id="clear" class="text-btn" type="button" hidden>Clear</button>
+      </div>
+
+      <p class="samples-label">Try a real scam pattern</p>
+      <div id="samples" class="chips" role="group" aria-label="Example scam messages"></div>
+
+      <button id="check" class="btn btn--primary" type="button" disabled>
+        CHECK THIS MESSAGE
+      </button>
+      <p id="privacy-note" class="fine">
+        On-device by default. This web demo runs entirely in your browser —
+        nothing is uploaded.
+      </p>
+    </section>
+
+    <section id="result" class="result" hidden aria-live="polite" aria-atomic="false"></section>
+
+    <section class="why" aria-labelledby="why-title">
+      <p class="kicker">BUILT FOR REAL PEOPLE</p>
+      <h2 id="why-title">Large verdicts. Read aloud. One tap to help.</h2>
+      <div class="why__grid">
+        <article class="why__card">
+          <span class="why__icon" aria-hidden="true">!</span>
+          <h3>Unmissable verdict</h3>
+          <p>A giant STOP, BE CAREFUL, or NO OBVIOUS SCAM banner in plain English — not a vague score.</p>
+        </article>
+        <article class="why__card">
+          <span class="why__icon" aria-hidden="true">▶</span>
+          <h3>Reads it aloud</h3>
+          <p>One tap turns the verdict into speech, for anyone who finds small text hard to read.</p>
+        </article>
+        <article class="why__card">
+          <span class="why__icon" aria-hidden="true">☎</span>
+          <h3>One tap to 1930</h3>
+          <p>High-risk results surface the national cyber-fraud helpline immediately.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="how" aria-labelledby="how-title">
+      <p class="kicker">HOW IT WORKS</p>
+      <h2 id="how-title">Explainable rules now. Gemini when you want depth.</h2>
+      <div class="how__grid">
+        <div>
+          <h3>1 · On-device first</h3>
+          <p>Every red flag is a readable rule — digital arrest, KYC, courier, UPI, secrecy, family emergency. It works in airplane mode.</p>
+        </div>
+        <div>
+          <h3>2 · The hook, named</h3>
+          <p>You see the exact tactic, why it matters, and what scammers are trying to make you do next.</p>
+        </div>
+        <div>
+          <h3>3 · AI on demand</h3>
+          <p>The Android app adds a Gemini deep scan through a server-side proxy. The API key never ships in the APK.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="download" aria-labelledby="download-title">
+      <div>
+        <p class="kicker">ANDROID APP</p>
+        <h2 id="download-title">Install the shield</h2>
+        <p class="lede">Kotlin + Jetpack Compose. 10+ unit tests, TalkBack semantics, and a debug APK ready to sideload.</p>
+      </div>
+      <div class="download__actions">
+        <a class="btn btn--primary" href="https://github.com/sce24ic030-ken/quad-ai-shield/releases/latest">DOWNLOAD APK</a>
+        <a class="btn btn--ghost" href="https://github.com/sce24ic030-ken/quad-ai-shield">VIEW SOURCE</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Built solo for <strong>PromptWars × Quad AI</strong> · Hack2Skill · Google for Developers</p>
+    <p class="fine">Guidance only, not legal advice. When in doubt, call 1930 or visit cybercrime.gov.in.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

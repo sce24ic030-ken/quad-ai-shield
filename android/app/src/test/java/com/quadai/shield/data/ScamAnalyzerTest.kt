@@ -67,8 +67,48 @@ class ScamAnalyzerTest {
         )
 
         assertEquals(RiskLevel.HIGH, result.level)
+        assertTrue(result.signals.any { it.id == "courier_parcel" })
         assertTrue(result.signals.any { it.id == "payment" })
         assertTrue(result.signals.any { it.id == "shortener" })
+    }
+
+    @Test
+    fun `kyc scam is flagged`() {
+        val result = analyzer.analyze(
+            "Dear SBI customer, your KYC has expired and your account will be blocked today. " +
+                "Update immediately at http://sbi-kyc-verify.xyz and enter your debit card number, CVV and OTP.",
+        )
+
+        assertEquals(RiskLevel.HIGH, result.level)
+        assertTrue(result.signals.any { it.id == "kyc_bank" })
+        assertTrue(result.signals.any { it.id == "link" })
+    }
+
+    @Test
+    fun `family emergency scam is high risk`() {
+        val result = analyzer.analyze(
+            "Mom, this is my new number. I had an accident and I'm in hospital. " +
+                "Please transfer Rs 18,000 to this account and don't tell Dad.",
+        )
+
+        assertEquals(RiskLevel.HIGH, result.level)
+        assertTrue(result.signals.any { it.id == "family_emergency" })
+        assertTrue(result.signals.any { it.id == "secrecy" })
+    }
+
+    @Test
+    fun `secrecy pressure alone is suspicious`() {
+        val result = analyzer.analyze("Keep this call secret and stay on the line.")
+
+        assertEquals(RiskLevel.CAUTION, result.level)
+        assertTrue(result.signals.any { it.id == "secrecy" })
+    }
+
+    @Test
+    fun `legitimate delivery update stays safe`() {
+        val result = analyzer.analyze("Your Amazon order is out for delivery today.")
+
+        assertEquals(RiskLevel.SAFE, result.level)
     }
 
     @Test

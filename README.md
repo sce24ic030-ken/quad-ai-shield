@@ -1,195 +1,191 @@
 # Quad AI Shield
 
-**An on-device fraud shield for India, built for PromptWars × Quad AI.**
-Theme: *Fraud Shield — fighting AI-powered scams.*
+**Fraud Shield: Fighting AI-Powered Scams** — built solo for
+**PromptWars × Quad AI Bengaluru** (Hack2Skill × Google for Developers).
 
-Paste a suspicious SMS, WhatsApp message, or call transcript. Quad AI Shield
-scores the risk in seconds, explains every red flag, and tells the user what to
-do next — without sending the message anywhere by default.
+**Stage: The Approach. Channel: SMS & WhatsApp.**
+Paste the message that reached you. Quad AI Shield names the hook — fear,
+fake authority, payment pressure, secrecy — and tells you exactly what to do
+next, in seconds, on the device.
 
-> Built solo for the PromptWars × Quad AI Bengaluru hackathon. Android + Kotlin +
-> Jetpack Compose, with an optional Gemini explanation through a server-side
-> proxy.
+> **Spot it. Stop it. Before it costs anything.**
+
+| | |
+| --- | --- |
+| 🌐 **Live demo** | https://sce24ic030-ken.github.io/quad-ai-shield/ |
+| 📱 **Android APK** | https://github.com/sce24ic030-ken/quad-ai-shield/releases/latest |
+| 💻 **Source** | https://github.com/sce24ic030-ken/quad-ai-shield |
 
 ---
 
-## Why this app
+## The problem, in one line
 
-Scams in India no longer look like scams. Fraudsters impersonate police, banks,
-couriers, and family members using AI-generated voices and faces. The people most
-at risk are often the least likely to spot the warning signs.
+Scams in India no longer look like scams. A message from "your bank", a
+"parcel held at customs", a relative texting from a new number. The people most
+at risk — elderly parents, first-time smartphone users, students and job
+seekers — are exactly the people least likely to spot the hook, and they are
+scared and rushed when it happens.
 
-Quad AI Shield gives them a second pair of eyes:
+Quad AI Shield is the second pair of eyes they can reach in that moment.
 
-- **Digital arrest / police impersonation** — flags legal threats and video-call
-  pressure.
-- **OTP, PIN, and credential theft** — distinguishes a real "do not share this
-  OTP" alert from a request to hand it over.
-- **UPI, refund, and courier scams** — catches payment pressure, QR requests,
-  clearance fees, and shortened links.
-- **AI explanations on demand** — Gemini rewrites the findings in plain English,
-  through a server-side proxy that keeps the key out of the APK.
+## The approach, chosen and deepened
 
-## How it works
+The problem statement offers two stages: **the approach** (how the scam reaches
+you) and **the hook** (how it traps you). We picked the approach and went deep
+on the channel where nearly every scam begins: **the message**.
+
+Six scam families are covered by explainable rules:
+
+1. **Digital arrest / fake police / CBI** — arrest, warrant, ED, customs threats.
+2. **KYC and bank scams** — "account blocked today", fake KYC links.
+3. **Courier and parcel scams** — "held at customs", clearance fees.
+4. **UPI, QR, and payment pressure** — collect requests, refund fees.
+5. **Job and investment lures** — guaranteed returns, Telegram "trading groups".
+6. **Family-emergency impersonation** — "new number, accident, don't tell Dad".
+
+Cross-cutting hooks are scored too: urgency, secrecy, remote-access apps,
+shortened links, OTP/PIN/CVV requests, and impersonation.
+
+## Built for the people scammers target
+
+| For elderly and non-technical users | How |
+| --- | --- |
+| **Unmissable verdict** | A giant `STOP` / `BE CAREFUL` / `NO OBVIOUS SCAM` banner, not a vague score |
+| **Read aloud** | One tap turns the verdict into speech (Android TextToSpeech) |
+| **One tap to help** | High-risk results surface a **Call 1930** button |
+| **Share with family** | "Share warning" sends the verdict and first step to a trusted person |
+| **Plain English** | Every red flag has a one-sentence explanation; no jargon |
+| **Large type, high contrast** | 17sp body text, 36sp display, Quad AI's black-on-white palette |
+| **Works offline** | The core check never needs a network connection |
+| **Honest** | "Guidance only, not legal advice" is always visible |
+
+## Demo script (90 seconds)
+
+1. Launch the app — the **PromptWars × Quad AI** title card animates in.
+2. Tap **Digital arrest** → giant **STOP**, three red flags, 1930 guidance.
+3. Tap **Read aloud** → the verdict is spoken.
+4. Tap **Call 1930** → the dialer opens pre-filled with 1930.
+5. Turn on airplane mode, paste the same message → still **STOP** (offline proof).
+6. Tap **KYC scam** → bank-account threat and phishing link are named.
+7. Paste a genuine OTP alert → **NO OBVIOUS SCAM**, proving it does not cry wolf.
+8. Tap **Run AI deep scan** with the proxy running → Gemini returns the same
+   structured verdict, labelled honestly as AI.
+
+## Architecture
 
 ```
-┌──────────────────────────────┐
-│  Android app (Kotlin/Compose)│
-│                              │
-│  ScamAnalyzer (on-device)    │  instant, private, offline
-│      │                       │
-│      ├── risk score 0-100    │
-│      ├── red flags           │
-│      └── safe next steps     │
-│                              │
-│  Optional: "Explain with AI" │
-└──────────────┬───────────────┘
-               │ HTTPS, no key in APK
-               ▼
-┌──────────────────────────────┐
-│  Next.js proxy (server/)     │
-│  GEMINI_API_KEY stays here   │
-│  rate limit + validation     │
-└──────────────┬───────────────┘
-               ▼
-        Google Gemini API
+┌──────────────────────────────────────┐
+│ Android app — Kotlin + Compose       │
+│                                      │
+│ ScamAnalyzer (on-device, pure Kt)    │  instant · private · offline
+│   ├─ 14 explainable rules            │
+│   ├─ risk score 0–100                │
+│   ├─ red flags + next steps          │
+│   └─ huge verdict + TTS + 1930       │
+│                                      │
+│ Optional: Gemini deep scan           │
+└───────────────┬──────────────────────┘
+                │ HTTPS · no key in APK
+                ▼
+┌──────────────────────────────────────┐
+│ Next.js proxy (server/)              │
+│ GEMINI_API_KEY stays server-side     │
+│ Zod validation · rate limit · CSP    │
+└───────────────┬──────────────────────┘
+                ▼
+         Google Gemini API
 ```
 
-The app is useful **without** a network connection. Gemini is an enhancement,
-not a dependency.
+The on-device engine is the product. Gemini is an optional reasoning layer, so
+the app stays useful with no network, no key, and no third party.
 
 ## Repository layout
 
 ```
-android/                 Android app (Kotlin, Jetpack Compose)
+android/                       Android app (Kotlin, Jetpack Compose)
   app/src/main/java/com/quadai/shield/
-    data/                models, rule engine, Gemini proxy client
-    ui/analyze/          screen, ViewModel, test tags
-    ui/theme/            brand colors, type scale, shapes
-  app/src/test/          pure JVM tests for the rule engine
-  app/src/androidTest/   Compose UI tests
-server/                  Next.js Gemini proxy + landing page
-docs/EVALUATION.md       how the build maps to the six review criteria
+    data/                      models, rule engine, samples, proxy client
+    ui/analyze/                screen, ViewModel, test tags
+    ui/components/             Quad-style ticker
+    ui/theme/                  Quad AI palette, Archivo Black, type scale
+    ui/IntroScreen.kt          animated event title card
+  app/src/test/                15 pure JVM tests for the rule engine
+  app/src/androidTest/         3 Compose UI tests
+docs/                          deployed web demo (GitHub Pages) + evaluation
+server/                        Next.js Gemini proxy
 ```
 
 ## Run the Android app
 
-Requirements: Android Studio (or JDK 17+ and the Android SDK), Android 8.0+
-(minSdk 26).
+Requirements: Android Studio, or JDK 17+ and the Android SDK. Min SDK 26.
 
 ```bash
 cd android
 ./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
-```
-
-Open `android/` in Android Studio and press Run, or install the APK:
-
-```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### Optional: enable Gemini explanations
+Open `android/` in Android Studio and press Run.
 
-1. Add your key to `server/.env.local` (never commit it):
-
-```bash
-GEMINI_API_KEY=your-key
-GEMINI_MODEL=gemini-3.5-flash
-```
-
-2. Start the proxy:
+### Optional: Gemini deep scan
 
 ```bash
 cd server
 npm install
+# add GEMINI_API_KEY to .env.local (never commit it)
 npm run dev
 ```
 
-3. The debug build points at `http://10.0.2.2:3000/api/analyze`, which is how the
-   Android emulator reaches the host machine. For a physical device or deployed
-   proxy, build with:
+The debug build points at `http://10.0.2.2:3000/api/analyze`, which is how the
+emulator reaches the host. For a deployed proxy:
 
 ```bash
 ./gradlew assembleDebug -PAI_PROXY_URL=https://your-proxy.example.com/api/analyze
 ```
 
-The release build only accepts an HTTPS URL. Cleartext is allowed **only** in
-the debug manifest, and only for `10.0.2.2` / `localhost`.
+Release builds only accept HTTPS. Cleartext is allowed only in the debug
+manifest, and only for `10.0.2.2` / `localhost`.
 
 ## Test
 
 ```bash
 cd android
-./gradlew testDebugUnitTest        # rule-engine unit tests
-./gradlew connectedDebugAndroidTest # Compose UI tests (requires a device)
-./gradlew lintDebug                 # Android Lint
+./gradlew testDebugUnitTest          # 15 JVM tests
+./gradlew connectedDebugAndroidTest  # 3 Compose UI tests
+./gradlew lintDebug                  # Android Lint
 ```
 
-The unit suite covers high-risk scams, legitimate OTP alerts (no false
-positive), Hinglish requests, blank input, and score capping.
-
-## API contract
-
-`POST /api/analyze`
-
-```json
-{ "text": "Paste a suspicious message..." }
-```
-
-Response:
-
-```json
-{
-  "score": 82,
-  "level": "HIGH",
-  "headline": "Likely digital-arrest scam",
-  "summary": "Strong signs of fraud were found...",
-  "signals": [
-    { "title": "Digital arrest tactic", "detail": "...", "weight": 35 }
-  ],
-  "actions": ["Report now: call 1930 or file a complaint at cybercrime.gov.in."],
-  "source": "gemini"
-}
-```
-
-The proxy validates input (1–4000 chars), rate-limits each IP (12 requests per
-minute), and never returns provider errors or secrets to the client.
+Covers digital arrest, KYC, courier, family-emergency, secrecy, UPI refunds,
+Hinglish OTP requests, shortened links, blank input, score capping, and the
+critical false-positive guard: a genuine "Do not share this OTP" alert stays
+safe.
 
 ## Security and privacy
 
-- **No API key in the APK.** The Android client only knows the proxy URL.
-- **On-device by default.** The message leaves the phone only when the user taps
-  *Explain with Gemini*.
+- **No API key in the APK.** The Android client only knows a proxy URL.
+- **On-device by default.** The message leaves the phone only when the user
+  explicitly runs the AI deep scan.
 - **Secrets ignored by git.** `Ken.txt`, `.env.local`, `local.properties`,
   keystores, and build artifacts are excluded.
-- **Defensive Android config.** `allowBackup=false`, cleartext disabled by
-  default, debug-only network exception, input length caps.
-- **Defensive server.** Zod validation, per-IP rate limiting, security headers,
-  generic client-facing errors.
+- **Bounded input.** 4,000 characters on both client and proxy (Zod).
+- **Rate limiting.** 12 requests per IP per minute; HTTP 429 without internals.
+- **Prompt-injection resistance.** User text is wrapped as untrusted evidence.
+- **Android hardening.** `allowBackup=false`, cleartext disabled by default,
+  debug-only network exception, no exported components besides the launcher.
+- **Web demo is client-side only.** No message is uploaded.
 
 ## The six review criteria
 
 | Criterion | Where to look |
 | --- | --- |
-| Code quality | Clear `data` / `ui` split, immutable models, private composables, KDoc on non-obvious logic, no dead code |
-| Security | Server-side key, input caps, rate limit, `allowBackup=false`, cleartext policy, no secret in git |
-| Efficiency | Pure-Kotlin analysis off the main thread, no network by default, single-pass regex rules, no unnecessary recomposition |
-| Testing | 10 JVM tests for the rule engine + 3 Compose UI tests |
-| Accessibility | Semantic headings, live-region result, gauge content description, 48dp touch targets, contrast-checked palette, text scaling |
-| Problem alignment | India-specific fraud patterns, 1930 / cybercrime.gov.in guidance, honest "not legal advice" framing |
+| **Code quality** | Clear `data` / `ui` split, immutable models, small composables, explainable rules, KDoc on non-obvious logic |
+| **Security** | Server-side key, input caps, rate limit, `allowBackup=false`, cleartext policy, no secret in git |
+| **Efficiency** | Offline-first, rules on `Dispatchers.Default`, no network by default, bounded output, ~11 MB APK |
+| **Testing** | 15 JVM tests + 3 Compose UI tests, including the legitimate-OTP false-positive guard |
+| **Accessibility** | Giant verdict, TTS read-aloud, TalkBack semantics, live region, 48dp targets, text scaling, no color-only meaning |
+| **Problem alignment** | Approach stage, SMS/WhatsApp channel, six PS categories, 1930 / cybercrime.gov.in, elderly-first UX |
 
 See [docs/EVALUATION.md](docs/EVALUATION.md) for the detailed checklist.
-
-## Demo script (90 seconds)
-
-1. Tap **Digital arrest** → score jumps to high risk, three red flags, report
-   guidance.
-2. Tap **UPI refund** → payment/QR pressure is called out.
-3. Clear, paste a genuine OTP alert → **Looks safe**, proving the app avoids the
-   obvious false positive.
-4. Tap **Explain with Gemini** → the same findings return in plain English from
-   the proxy.
 
 ## License
 

@@ -1,10 +1,15 @@
 package com.quadai.shield.ui.analyze
 
+import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
+import android.speech.tts.TextToSpeech
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +36,8 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -40,13 +47,17 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -65,11 +77,16 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -79,7 +96,13 @@ import com.quadai.shield.data.AnalysisSource
 import com.quadai.shield.data.RiskLevel
 import com.quadai.shield.data.RiskSignal
 import com.quadai.shield.data.Sample
+import com.quadai.shield.ui.components.QuadTicker
+import com.quadai.shield.ui.theme.ArchivoBlack
+import com.quadai.shield.ui.theme.QuadCrimson
+import com.quadai.shield.ui.theme.QuadInk
+import com.quadai.shield.ui.theme.QuadPaperWarm
 import com.quadai.shield.ui.theme.QuadShieldTheme
+import java.util.Locale
 
 @Composable
 fun AnalyzeRoute(viewModel: AnalyzeViewModel = viewModel()) {
@@ -108,10 +131,13 @@ fun AnalyzeScreen(
 ) {
     val listState = rememberLazyListState()
     val result = state.result
+    val context = LocalContext.current
+    val speech = rememberSpeechReader()
 
     // Bring the result into view after a check, especially on small phones
-    // where the input card fills the first screen.
+    // where the input card fills the first screen. Stop any previous readout.
     LaunchedEffect(result) {
+        speech.stop()
         if (result != null) {
             listState.animateScrollToItem(2)
         }
@@ -131,6 +157,7 @@ fun AnalyzeScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             item(key = "header") { Header() }
+            item(key = "ticker") { QuadTicker() }
             item(key = "input") {
                 InputCard(
                     text = state.text,
@@ -149,6 +176,7 @@ fun AnalyzeScreen(
                         isExplaining = state.isExplaining,
                         aiFailed = state.aiFailed,
                         onExplain = onExplain,
+                        onReadAloud = { speech.speak(result.spokenText(context)) },
                     )
                 }
             } else {
@@ -164,37 +192,66 @@ fun AnalyzeScreen(
 private fun Header() {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
                 modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(QuadCrimson),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_shield),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(30.dp),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(28.dp),
                 )
             }
-            Column {
+            val brandQuad = stringResource(R.string.brand_quad)
+            val brandShield = stringResource(R.string.brand_shield)
+            Text(
+                text = buildAnnotatedString {
+                    append(brandQuad)
+                    append(" ")
+                    val shieldStart = length
+                    append(brandShield)
+                    addStyle(SpanStyle(color = QuadCrimson), shieldStart, length)
+                },
+                fontFamily = ArchivoBlack,
+                fontSize = 20.sp,
+                color = QuadInk,
+            )
+            Spacer(Modifier.weight(1f))
+            Surface(color = QuadPaperWarm, shape = RoundedCornerShape(50)) {
                 Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                Text(
-                    text = stringResource(R.string.tagline),
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = stringResource(R.string.event_short),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
+
+        val hero = stringResource(R.string.hero_title)
+        val accentStart = hero.indexOf("costs you")
         Text(
-            text = stringResource(R.string.hero_title),
+            text = buildAnnotatedString {
+                append(hero)
+                if (accentStart > 0) {
+                    addStyle(
+                        SpanStyle(
+                            color = QuadCrimson,
+                            fontStyle = FontStyle.Italic,
+                            fontFamily = FontFamily.Serif,
+                        ),
+                        accentStart,
+                        hero.length,
+                    )
+                }
+            },
             style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -219,7 +276,8 @@ private fun InputCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
@@ -294,7 +352,7 @@ private fun InputCard(
                     .fillMaxWidth()
                     .heightIn(min = 52.dp)
                     .testTag(TestTags.ANALYZE),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(50),
             ) {
                 if (isAnalyzing) {
                     CircularProgressIndicator(
@@ -361,8 +419,30 @@ private fun ResultCard(
     isExplaining: Boolean,
     aiFailed: Boolean,
     onExplain: () -> Unit,
+    onReadAloud: () -> Unit,
 ) {
+    val context = LocalContext.current
     val accent = result.level.accent()
+    val shareText = stringResource(
+        R.string.share_body,
+        result.headline,
+        result.score,
+        result.actions.firstOrNull().orEmpty(),
+    )
+    val shareTitle = stringResource(R.string.share_title)
+
+    fun shareWarning() {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        context.startActivity(Intent.createChooser(send, shareTitle))
+    }
+
+    fun callHelpline() {
+        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:1930")))
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -370,12 +450,15 @@ private fun ResultCard(
             .semantics { liveRegion = LiveRegionMode.Polite },
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            VerdictBanner(level = result.level)
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -437,6 +520,58 @@ private fun ResultCard(
                 SectionTitle(R.string.actions_title)
                 result.actions.forEachIndexed { index, action ->
                     ActionRow(number = index + 1, action = action)
+                }
+            }
+
+            if (result.level == RiskLevel.HIGH) {
+                Button(
+                    onClick = { callHelpline() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .testTag(TestTags.CALL_HELPLINE),
+                    shape = RoundedCornerShape(50),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Phone,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.call_helpline))
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = onReadAloud,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(50),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.read_aloud))
+                }
+                OutlinedButton(
+                    onClick = { shareWarning() },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(50),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Share,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.share_warning))
                 }
             }
 
@@ -508,6 +643,68 @@ private fun ResultCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@Composable
+private fun VerdictBanner(level: RiskLevel) {
+    val container = when (level) {
+        RiskLevel.HIGH -> MaterialTheme.colorScheme.error
+        RiskLevel.CAUTION -> MaterialTheme.colorScheme.secondary
+        RiskLevel.SAFE -> MaterialTheme.colorScheme.tertiary
+    }
+    val onContainer = when (level) {
+        RiskLevel.HIGH -> MaterialTheme.colorScheme.onError
+        RiskLevel.CAUTION -> MaterialTheme.colorScheme.onSecondary
+        RiskLevel.SAFE -> MaterialTheme.colorScheme.onTertiary
+    }
+    val word = stringResource(
+        when (level) {
+            RiskLevel.HIGH -> R.string.verdict_stop
+            RiskLevel.CAUTION -> R.string.verdict_caution
+            RiskLevel.SAFE -> R.string.verdict_safe
+        },
+    )
+    val instruction = stringResource(
+        when (level) {
+            RiskLevel.HIGH -> R.string.verdict_stop_sub
+            RiskLevel.CAUTION -> R.string.verdict_caution_sub
+            RiskLevel.SAFE -> R.string.verdict_safe_sub
+        },
+    )
+
+    Surface(color = container, shape = RoundedCornerShape(20.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = when (level) {
+                    RiskLevel.HIGH -> Icons.Filled.Warning
+                    RiskLevel.CAUTION -> Icons.Filled.Info
+                    RiskLevel.SAFE -> Icons.Filled.CheckCircle
+                },
+                contentDescription = null,
+                tint = onContainer,
+                modifier = Modifier.size(34.dp),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = word,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Black,
+                    color = onContainer,
+                )
+                Text(
+                    text = instruction,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = onContainer,
+                )
+            }
         }
     }
 }
@@ -636,7 +833,8 @@ private fun SafetyTips() {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
@@ -725,7 +923,65 @@ private fun RiskLevel.labelRes(): Int = when (this) {
 private fun RiskLevel.accent(): Color = when (this) {
     RiskLevel.HIGH -> MaterialTheme.colorScheme.error
     RiskLevel.CAUTION -> MaterialTheme.colorScheme.secondary
-    RiskLevel.SAFE -> MaterialTheme.colorScheme.primary
+    RiskLevel.SAFE -> MaterialTheme.colorScheme.tertiary
+}
+
+/** Builds the short read-aloud script shown and spoken for a result. */
+private fun AnalysisResult.spokenText(context: Context): String {
+    val levelLabel = context.getString(level.labelRes())
+    return buildString {
+        append(context.getString(R.string.app_name)).append(". ")
+        append(levelLabel).append(". ")
+        append(headline).append(". ")
+        append(summary).append(' ')
+        actions.take(2).forEach { append(it).append(' ') }
+    }
+}
+
+@Composable
+private fun rememberSpeechReader(): SpeechReader {
+    val context = LocalContext.current
+    val reader = remember(context) { SpeechReader(context) }
+    DisposableEffect(reader) {
+        onDispose { reader.shutdown() }
+    }
+    return reader
+}
+
+/** Thin TextToSpeech wrapper so the screen stays declarative. */
+private class SpeechReader(context: Context) {
+    private var engine: TextToSpeech? = null
+    private var ready = false
+
+    init {
+        engine = TextToSpeech(context.applicationContext) { status ->
+            ready = status == TextToSpeech.SUCCESS
+            if (ready) {
+                engine?.language = Locale.US
+            }
+        }
+    }
+
+    fun speak(text: String) {
+        if (!ready || text.isBlank()) return
+        engine?.stop()
+        engine?.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)
+    }
+
+    fun stop() {
+        engine?.stop()
+    }
+
+    fun shutdown() {
+        engine?.stop()
+        engine?.shutdown()
+        engine = null
+        ready = false
+    }
+
+    private companion object {
+        const val UTTERANCE_ID = "quad-shield-result"
+    }
 }
 
 private val previewResult = AnalysisResult(

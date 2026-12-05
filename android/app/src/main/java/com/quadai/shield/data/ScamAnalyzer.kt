@@ -75,6 +75,42 @@ class ScamAnalyzer {
             ),
         ),
         Rule(
+            id = "kyc_bank",
+            title = "KYC or bank-account threat",
+            detail = "The message claims your KYC, PAN, card, or account will be blocked unless you act through it.",
+            weight = 25,
+            pattern = Regex(
+                """(?i)\b(?:kyc|e-?kyc)\b.{0,50}\b(?:expired|expiring|suspend(?:ed)?|block(?:ed)?|frozen|update (?:now|immediately|today)|re-?activate|verify)\b|\b(?:account|card)\s+(?:will be\s+|is\s+)?(?:blocked|suspended|frozen)\b.{0,40}\b(?:kyc|pan|aadhaar|update|verify)\b""",
+            ),
+        ),
+        Rule(
+            id = "courier_parcel",
+            title = "Courier or parcel trap",
+            detail = "A parcel is said to be held, rejected, or linked to illegal items, with a fee or link to resolve it.",
+            weight = 25,
+            pattern = Regex(
+                """(?i)\b(?:parcel|package|courier|consignment|shipment)\b.{0,80}\b(?:held|detained|customs|illegal|contraband|rejected|undelivered|clearance|clearance fee|customs duty|address incomplete|delivery failed)\b|\b(?:customs|delivery)\b.{0,50}\b(?:parcel|package|fee|duty|clearance)\b""",
+            ),
+        ),
+        Rule(
+            id = "family_emergency",
+            title = "Family-emergency impersonation",
+            detail = "Someone claims to be a relative in trouble, often from a new number, and asks for money.",
+            weight = 28,
+            pattern = Regex(
+                """(?i)\b(?:this is|it'?s|i am|i'm)\s+(?:your\s+)?(?:mom|mum|dad|father|mother|son|daughter|brother|sister|uncle|aunty)\b.{0,100}\b(?:new number|accident|hospital|emergency|arrest|need money|transfer|otp|lost my phone|don'?t tell)\b|\b(?:mom|mum|dad|father|mother)\b.{0,50}\b(?:new number|accident|hospital|need money|transfer)\b""",
+            ),
+        ),
+        Rule(
+            id = "secrecy",
+            title = "Secrecy and stay-on-the-line pressure",
+            detail = "You are told to keep the conversation secret, not hang up, or not tell family or bank staff.",
+            weight = 26,
+            pattern = Regex(
+                """(?i)\b(?:do not|don'?t|never)\s+tell\s+(?:anyone|anybody|your family|your bank|the bank|police|others|dad|mom|mum|father|mother|husband|wife)\b|\b(?:stay|remain)\s+on\s+(?:the|this)\s+(?:line|call|video call)\b|\b(?:do not|don'?t)\s+(?:hang up|disconnect|end the call)\b|\bkeep (?:this|it)\s+(?:secret|confidential|between us)\b""",
+            ),
+        ),
+        Rule(
             id = "impersonation",
             title = "Possible impersonation",
             detail = "A bank, delivery company, government body, or well-known brand is mentioned.",
@@ -186,6 +222,10 @@ class ScamAnalyzer {
             "remote_access" -> "Remote-access trap"
             "lottery" -> "Prize or lottery lure"
             "job_investment" -> "Job or investment lure"
+            "kyc_bank" -> "Likely KYC or bank scam"
+            "courier_parcel" -> "Likely courier or parcel scam"
+            "family_emergency" -> "Possible family-emergency scam"
+            "secrecy" -> "Pressure to keep it secret"
             else -> if (level == RiskLevel.HIGH) "High-risk scam indicators" else "This message looks suspicious"
         }
     }
@@ -215,6 +255,18 @@ class ScamAnalyzer {
             if ("digital_arrest" in ids || "impersonation" in ids) {
                 add("Hang up and verify using the organisation's official number.")
             }
+            if ("kyc_bank" in ids) {
+                add("Do not use the link. Open your bank's official app to check your KYC status.")
+            }
+            if ("courier_parcel" in ids) {
+                add("Track the parcel only in the official courier app or website.")
+            }
+            if ("family_emergency" in ids) {
+                add("Call your relative on their known number before sending anything.")
+            }
+            if ("secrecy" in ids) {
+                add("Hang up. Real organisations never ask you to keep a call secret.")
+            }
             when (level) {
                 RiskLevel.HIGH -> add("Report now: call 1930 or file a complaint at cybercrime.gov.in.")
                 RiskLevel.CAUTION -> add("Verify the sender through an official app or a number you find yourself.")
@@ -222,7 +274,7 @@ class ScamAnalyzer {
             }
         }
             .distinct()
-            .take(5)
+            .take(6)
     }
 
     private companion object {

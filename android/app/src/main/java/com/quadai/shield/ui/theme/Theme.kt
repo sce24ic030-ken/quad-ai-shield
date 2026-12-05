@@ -1,72 +1,78 @@
 package com.quadai.shield.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
+/**
+ * Quad AI's site is a light, editorial experience: paper white, ink black,
+ * crimson accents. We mirror that instead of using dynamic color, so the
+ * brand and the risk palette stay predictable and high-contrast.
+ */
 private val LightScheme = lightColorScheme(
-    primary = Green700,
-    onPrimary = PaperElevated,
-    primaryContainer = Green100,
-    onPrimaryContainer = Green900,
-    secondary = Amber700,
-    onSecondary = PaperElevated,
-    secondaryContainer = Amber100,
-    onSecondaryContainer = Amber900,
-    tertiary = Green700,
-    onTertiary = PaperElevated,
-    error = Red700,
-    onError = PaperElevated,
-    errorContainer = Red100,
-    onErrorContainer = Red900,
-    background = Paper,
-    onBackground = Ink,
-    surface = PaperElevated,
-    onSurface = Ink,
-    surfaceVariant = Green50,
-    onSurfaceVariant = InkMuted,
-    outline = InkMuted,
-    outlineVariant = Green100,
-    inverseSurface = Green900,
-    inverseOnSurface = Paper,
+    primary = QuadInk,
+    onPrimary = QuadPaper,
+    primaryContainer = QuadCrimsonWash,
+    onPrimaryContainer = QuadCrimson,
+    secondary = QuadCaution,
+    onSecondary = QuadPaper,
+    secondaryContainer = QuadCautionWash,
+    onSecondaryContainer = QuadCautionDark,
+    tertiary = QuadForest,
+    onTertiary = QuadPaper,
+    tertiaryContainer = QuadLime,
+    onTertiaryContainer = QuadForest,
+    error = QuadCrimson,
+    onError = QuadPaper,
+    errorContainer = QuadCrimsonWash,
+    onErrorContainer = QuadCrimsonDark,
+    background = QuadPaper,
+    onBackground = QuadInk,
+    surface = QuadPaper,
+    onSurface = QuadInk,
+    surfaceVariant = QuadPaperWarm,
+    onSurfaceVariant = QuadGray,
+    outline = QuadGray,
+    outlineVariant = QuadLine,
+    inverseSurface = QuadInk,
+    inverseOnSurface = QuadPaper,
 )
 
 private val DarkScheme = darkColorScheme(
-    primary = Mint,
-    onPrimary = Green900,
-    primaryContainer = Green700,
-    onPrimaryContainer = Green100,
-    secondary = Sand,
-    onSecondary = Amber900,
-    secondaryContainer = Amber700,
-    onSecondaryContainer = Amber100,
-    tertiary = Mint,
-    onTertiary = Green900,
-    error = Rose,
-    onError = Red900,
-    errorContainer = Red700,
-    onErrorContainer = Red100,
+    primary = QuadLime,
+    onPrimary = QuadInk,
+    primaryContainer = QuadForest,
+    onPrimaryContainer = QuadLime,
+    secondary = QuadSky,
+    onSecondary = QuadInk,
+    secondaryContainer = QuadIndigo,
+    onSecondaryContainer = QuadSky,
+    tertiary = QuadLime,
+    onTertiary = QuadInk,
+    error = QuadBlush,
+    onError = QuadCrimsonDark,
+    errorContainer = QuadPlum,
+    onErrorContainer = QuadBlush,
     background = Night,
-    onBackground = Green50,
+    onBackground = QuadPaperWarm,
     surface = NightElevated,
-    onSurface = Green50,
-    surfaceVariant = Green900,
+    onSurface = QuadPaperWarm,
+    surfaceVariant = QuadIndigo,
     onSurfaceVariant = NightMuted,
     outline = NightMuted,
-    outlineVariant = Green700,
-    inverseSurface = Green50,
-    inverseOnSurface = Green900,
+    outlineVariant = QuadPlum,
+    inverseSurface = QuadPaper,
+    inverseOnSurface = QuadInk,
 )
 
 /**
- * Fixed brand colors rather than dynamic color: the risk palette must stay
- * predictable and meet contrast requirements in both themes.
+ * Light by default so every device sees the Quad AI look, including phones
+ * with dark mode enabled. The dark scheme exists only for previews.
  */
 @Composable
 fun QuadShieldTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(

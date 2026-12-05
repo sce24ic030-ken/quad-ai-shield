@@ -2,28 +2,33 @@ package com.quadai.shield.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Brand palette: deep teal for trust, amber for caution, red for high risk.
-val Green900 = Color(0xFF063D32)
-val Green700 = Color(0xFF0B5D4B)
-val Green100 = Color(0xFFD6F5EA)
-val Green50 = Color(0xFFEFFBF6)
+// Palette lifted from Quad AI's own site (quadcse.com) so the app feels native
+// to the event: paper white, ink black, crimson accent, and the supporting
+// indigo / forest / lime family used across Quad's brand.
+val QuadCrimson = Color(0xFFA41034)
+val QuadCrimsonDark = Color(0xFF6E0A22)
+val QuadCrimsonWash = Color(0xFFF4E2E6)
+val QuadCrimsonTint = Color(0xFFFBF1F3)
 
-val Amber900 = Color(0xFF5A3A00)
-val Amber700 = Color(0xFF8A5A00)
-val Amber100 = Color(0xFFFFE9C2)
+val QuadInk = Color(0xFF000000)
+val QuadGray = Color(0xFF68666F)
+val QuadPaper = Color(0xFFFFFFFF)
+val QuadPaperWarm = Color(0xFFF7F4F1)
+val QuadLine = Color(0xFFE7E1DD)
 
-val Red900 = Color(0xFF680003)
-val Red700 = Color(0xFFB3261E)
-val Red100 = Color(0xFFFFDAD6)
+val QuadIndigo = Color(0xFF3B2883)
+val QuadSky = Color(0xFFAAC8EB)
+val QuadForest = Color(0xFF026833)
+val QuadLime = Color(0xFFB3D56A)
+val QuadPlum = Color(0xFF78244C)
+val QuadMagenta = Color(0xFFC9006B)
+val QuadBlush = Color(0xFFE599BA)
 
-val Ink = Color(0xFF1A1C1B)
-val InkMuted = Color(0xFF414845)
-val Paper = Color(0xFFF6F8F7)
-val PaperElevated = Color(0xFFFFFFFF)
+val QuadCaution = Color(0xFFB45309)
+val QuadCautionWash = Color(0xFFFFF1DB)
+val QuadCautionDark = Color(0xFF5A2A00)
 
-val Night = Color(0xFF0B1210)
-val NightElevated = Color(0xFF121C19)
-val NightMuted = Color(0xFFBFC9C4)
-val Mint = Color(0xFF6DD5B8)
-val Sand = Color(0xFFF2B45C)
-val Rose = Color(0xFFFFB4AB)
+// Kept for the optional dark preview; the shipped app is light to match Quad.
+val Night = Color(0xFF0E0C0D)
+val NightElevated = Color(0xFF181416)
+val NightMuted = Color(0xFFB9AEB8)

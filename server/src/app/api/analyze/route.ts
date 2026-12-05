@@ -155,7 +155,7 @@ export async function POST(request: Request) {
     const text = response.text;
     if (!text) throw new Error("Empty model response");
 
-    const data = JSON.parse(text) as unknown;
+    const data = JSON.parse(text) as Record<string, unknown>;
     return NextResponse.json({ ...data, source: "gemini" });
   } catch (error) {
     // Log server-side only. Never echo provider errors or keys to the client.

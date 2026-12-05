@@ -1,5 +1,5 @@
 # Secrets
-[Kk]en.txt
+[Kk]en.*
 .env
 .env.*
 !.env.example
@@ -27,3 +27,6 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Tooling
+.playwright-mcp/

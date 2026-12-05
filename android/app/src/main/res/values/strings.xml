@@ -1,42 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Quad AI Shield</string>
-    <string name="tagline">Fraud Shield · On-device</string>
-    <string name="hero_title">Check before you trust.</string>
-    <string name="hero_body">Paste a suspicious SMS, WhatsApp message, or call transcript. Quad AI Shield looks for the tactics scammers use — on your device, in seconds.</string>
+    <string name="brand_quad">QUAD AI</string>
+    <string name="brand_shield">SHIELD</string>
+    <string name="event_badge">PROMPTWARS × QUAD AI</string>
+    <string name="event_short">PROMPTWARS</string>
+    <string name="ticker">SPOT IT  •  STOP IT  •  BEFORE IT COSTS ANYTHING  •  WORKS OFFLINE  •  </string>
+    <string name="intro_kicker">FRAUD SHIELD</string>
+    <string name="intro_title">SPOT IT.\nSTOP IT.</string>
+    <string name="intro_sub">Before it costs anything.</string>
+    <string name="intro_events">Hack2Skill · Google for Developers · Quad AI</string>
+    <string name="intro_skip">Tap to continue</string>
+    <string name="tagline">Spot it. Stop it. Before it costs anything.</string>
+    <string name="hero_title">Spot the scam before it costs you.</string>
+    <string name="hero_body">Fraudsters reach you by SMS or WhatsApp, then hook you with fear, urgency, and fake authority. Paste the message and Quad AI Shield checks the tactics on your device, in seconds.</string>
 
     <string name="input_title">Suspicious message</string>
-    <string name="input_placeholder">Paste the message here…</string>
+    <string name="input_placeholder">Paste the SMS, WhatsApp message, or call transcript here…</string>
     <string name="char_count">%1$d / %2$d characters</string>
     <string name="clear">Clear</string>
     <string name="analyze">Check this message</string>
     <string name="analyzing">Checking…</string>
 
-    <string name="samples_label">Try an example</string>
+    <string name="samples_label">Try a real scam pattern</string>
     <string name="sample_digital_arrest">Digital arrest</string>
     <string name="sample_upi_refund">UPI refund</string>
     <string name="sample_courier">Courier scam</string>
+    <string name="sample_kyc">KYC scam</string>
+    <string name="sample_family">Family emergency</string>
 
-    <string name="what_we_check">What we check</string>
-    <string name="check_1">OTP, PIN, and password requests</string>
-    <string name="check_2">Payment and UPI pressure</string>
-    <string name="check_3">Suspicious links and APKs</string>
-    <string name="check_4">Impersonation and legal threats</string>
+    <string name="what_we_check">Tactics we check</string>
+    <string name="check_1">Digital arrest, police, and CBI threats</string>
+    <string name="check_2">OTP, PIN, and credential requests</string>
+    <string name="check_3">UPI, QR, and payment pressure</string>
+    <string name="check_4">Fake KYC, courier, job, and family emergencies</string>
 
     <string name="result_title">Risk assessment</string>
     <string name="risk_high">High risk</string>
     <string name="risk_caution">Suspicious</string>
     <string name="risk_safe">Looks safe</string>
+    <string name="verdict_stop">STOP</string>
+    <string name="verdict_stop_sub">Do not pay, share, or reply.</string>
+    <string name="verdict_caution">BE CAREFUL</string>
+    <string name="verdict_caution_sub">Verify before you act.</string>
+    <string name="verdict_safe">NO OBVIOUS SCAM</string>
+    <string name="verdict_safe_sub">Still verify unexpected requests.</string>
     <string name="signals_title">What we spotted</string>
     <string name="no_signals">No common scam patterns found.</string>
     <string name="risk_out_of">out of 100</string>
     <string name="actions_title">What to do now</string>
+    <string name="call_helpline">Call 1930 now</string>
+    <string name="read_aloud">Read aloud</string>
+    <string name="share_warning">Share warning</string>
+    <string name="share_title">Send this warning</string>
+    <string name="share_body">Quad AI Shield warning: %1$s (risk score %2$d/100). First step: %3$s. Check suspicious messages before you pay: https://sce24ic030-ken.github.io/quad-ai-shield/</string>
     <string name="source_on_device">Checked on your device</string>
-    <string name="source_gemini">Checked with Gemini</string>
-    <string name="explain_ai">Explain with Gemini</string>
-    <string name="explaining_ai">Asking Gemini…</string>
+    <string name="source_gemini">Deep-scanned with Gemini</string>
+    <string name="explain_ai">Run AI deep scan</string>
+    <string name="explaining_ai">Gemini is scanning…</string>
     <string name="ai_error">Gemini is unavailable right now. Your on-device result still applies.</string>
-    <string name="privacy_note">Your message stays on your phone unless you tap “Explain with Gemini”.</string>
+    <string name="privacy_note">On-device by default. Your message leaves your phone only when you run the AI deep scan.</string>
     <string name="disclaimer">Guidance only, not legal advice. When in doubt, call 1930 or visit cybercrime.gov.in.</string>
 
     <string name="tips_title">Stay safe</string>

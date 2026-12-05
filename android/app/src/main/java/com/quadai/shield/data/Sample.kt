@@ -20,4 +20,12 @@ enum class Sample(
         labelRes = R.string.sample_courier,
         text = "India Post: Your parcel is held at customs because it contains illegal items. Pay ₹25 clearance fee at http://bit.ly/parcel-clear or your parcel will be destroyed and a case filed.",
     ),
+    KYC(
+        labelRes = R.string.sample_kyc,
+        text = "Dear SBI customer, your KYC has expired and your account will be blocked today. Update immediately at http://sbi-kyc-verify.xyz and enter your debit card number, CVV and OTP to reactivate. — SBI KYC Team",
+    ),
+    FAMILY(
+        labelRes = R.string.sample_family,
+        text = "Mom, this is my new number. I had an accident and I'm in hospital. Please transfer ₹18,000 to this account and don't tell Dad, I'll explain later.",
+    ),
 }

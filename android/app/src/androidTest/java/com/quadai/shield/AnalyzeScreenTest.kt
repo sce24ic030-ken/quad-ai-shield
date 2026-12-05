@@ -20,13 +20,22 @@ class AnalyzeScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    /** The event title card shows once, then the checker appears. */
+    private fun awaitAppReady() {
+        composeRule.waitUntil(timeoutMillis = 8_000) {
+            composeRule.onAllNodesWithTag(TestTags.INPUT).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     @Test
     fun analyzeButtonIsDisabledUntilTextExists() {
+        awaitAppReady()
         composeRule.onNodeWithTag(TestTags.ANALYZE).assertIsNotEnabled()
     }
 
     @Test
     fun scamMessageShowsHighRiskResult() {
+        awaitAppReady()
         composeRule.onNodeWithTag(TestTags.INPUT).performTextInput(
             "CBI digital arrest. Transfer Rs 50000 immediately or a warrant will be issued.",
         )
@@ -38,10 +47,12 @@ class AnalyzeScreenTest {
 
         composeRule.onNodeWithText("High risk").assertIsDisplayed()
         composeRule.onNodeWithText("What we spotted").assertIsDisplayed()
+        composeRule.onNodeWithText("Call 1930 now").assertIsDisplayed()
     }
 
     @Test
     fun legitimateOtpShowsSafeResult() {
+        awaitAppReady()
         composeRule.onNodeWithTag(TestTags.INPUT).performTextInput(
             "Your OTP is 482913. Do not share it with anyone.",
         )
