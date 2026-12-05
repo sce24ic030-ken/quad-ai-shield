@@ -37,15 +37,15 @@ Share, Quad AI Shield. It opens straight on the result — no intro, no typing."
 **1:16 — The proof**
 "Here's the newer scam: perfect English, no link, no typos. Still STOP. Now
 airplane mode on. Same message. Same STOP. The core check runs on-device —
-private, instant, offline, with no internet permission in the release APK."
+private, instant, offline, with no internet permission in any build."
 
 **1:26 — The false-positive proof**
 "Now a genuine OTP alert. NO OBVIOUS SCAM. It doesn't cry wolf. And a real
 hdfcbank.com link is not called dangerous — only the look-alike domain is."
 
 **1:36 — The security proof**
-"The release APK requests no internet permission. No key, no server, no SDK, no
-account. The verdict, the link check, the playbook, and the complaint pack all
+"The APK requests no internet permission in any build. No key, no server, no SDK,
+no account. The verdict, the link check, the playbook, and the complaint pack all
 run on the phone."
 
 **1:46 — Close**

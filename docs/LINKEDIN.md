@@ -45,8 +45,8 @@ can't hide what the scam is doing.
 - **One tap to 1930**, India's cyber-fraud helpline
 - **Share warning** to send the verdict to a family member
 - **Complaint summary** with the message and named red flags
-- **Works offline** — the core check never needs a network, and the release APK
-  requests **no internet permission**
+- **Works offline** — the core check never needs a network, and the APK requests
+  **no internet permission** in any build
 
 **It checks the link, not just the words**
 
