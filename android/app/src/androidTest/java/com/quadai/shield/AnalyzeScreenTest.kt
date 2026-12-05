@@ -2,6 +2,7 @@ package com.quadai.shield
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -48,6 +49,22 @@ class AnalyzeScreenTest {
         composeRule.onNodeWithText("High risk").assertIsDisplayed()
         composeRule.onNodeWithText("What we spotted").assertIsDisplayed()
         composeRule.onNodeWithText("Call 1930 now").assertIsDisplayed()
+    }
+
+    @Test
+    fun tabsSwitchBetweenCheckScamTypesAndHelplines() {
+        awaitAppReady()
+
+        composeRule.onNodeWithTag(TestTags.TAB_TYPES).performClick()
+        composeRule.onNodeWithText("Know the message before it finds you.").assertIsDisplayed()
+        composeRule.onNodeWithTag(TestTags.TAB_TYPES).assertIsSelected()
+
+        composeRule.onNodeWithTag(TestTags.TAB_HELP).performClick()
+        composeRule.onNodeWithText("Act in the first hour.").assertIsDisplayed()
+        composeRule.onNodeWithTag(TestTags.TAB_HELP).assertIsSelected()
+
+        composeRule.onNodeWithTag(TestTags.TAB_CHECK).performClick()
+        composeRule.onNodeWithTag(TestTags.TAB_CHECK).assertIsSelected()
     }
 
     @Test

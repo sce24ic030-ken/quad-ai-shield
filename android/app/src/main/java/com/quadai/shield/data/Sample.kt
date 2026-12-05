@@ -5,7 +5,7 @@ import com.quadai.shield.R
 
 /** Demo messages shown as chips so a judge can test the app in one tap. */
 enum class Sample(
-    @StringRes val labelRes: Int,
+    @param:StringRes val labelRes: Int,
     val text: String,
 ) {
     DIGITAL_ARREST(
@@ -27,5 +27,9 @@ enum class Sample(
     FAMILY(
         labelRes = R.string.sample_family,
         text = "Mom, this is my new number. I had an accident and I'm in hospital. Please transfer ₹18,000 to this account and don't tell Dad, I'll explain later.",
+    ),
+    JOB(
+        labelRes = R.string.sample_job,
+        text = "Congratulations! You are selected for a work-from-home data entry job. Earn ₹3,000 daily. Pay the ₹499 registration fee at http://bit.ly/job-fee and join our Telegram group for guaranteed returns. Limited slots today!",
     ),
 }

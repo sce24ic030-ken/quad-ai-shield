@@ -115,8 +115,20 @@ class ScamAnalyzerTest {
     fun `hinglish otp request is flagged`() {
         val result = analyzer.analyze("Aapka account band ho jayega. OTP batao turant.")
 
-        assertEquals(RiskLevel.CAUTION, result.level)
+        assertEquals(RiskLevel.HIGH, result.level)
         assertTrue(result.signals.any { it.id == "credentials" })
+        assertTrue(result.signals.any { it.id == "kyc_bank" })
+    }
+
+    @Test
+    fun `job and investment lure is flagged`() {
+        val result = analyzer.analyze(
+            "Work from home part-time job. Earn daily Rs 3,000. Join our Telegram " +
+                "trading group for guaranteed returns.",
+        )
+
+        assertTrue(result.level != RiskLevel.SAFE)
+        assertTrue(result.signals.any { it.id == "job_investment" })
     }
 
     @Test
@@ -148,5 +160,117 @@ class ScamAnalyzerTest {
         assertEquals(RiskLevel.SAFE, result.level)
         assertTrue(result.actions.isNotEmpty())
         assertTrue(result.actions.any { it.contains("verify", ignoreCase = true) })
+    }
+
+    @Test
+    fun `lookalike bank domain and credential request is high risk`() {
+        val result = analyzer.analyze(
+            "HDFC Bank: Your account will be blocked today. Verify KYC at " +
+                "http://hdfc-kyc-verify.xyz/login and enter your card number, CVV and OTP.",
+        )
+
+        assertEquals(RiskLevel.HIGH, result.level)
+        assertTrue(result.signals.any { it.id == "kyc_bank" })
+        assertTrue(result.signals.any { it.id == "suspicious_link" })
+        assertTrue(result.signals.any { it.id == "credentials" })
+    }
+
+    @Test
+    fun `official bank link is not treated as a dangerous link`() {
+        val result = analyzer.analyze(
+            "Your HDFC Bank statement is ready. View it at https://www.hdfcbank.com/statement. " +
+                "Do not share your OTP with anyone.",
+        )
+
+        assertEquals(RiskLevel.SAFE, result.level)
+        assertTrue(result.signals.none { it.id == "link" })
+        assertTrue(result.signals.none { it.id == "suspicious_link" })
+    }
+
+    @Test
+    fun `electricity disconnection scam is high risk`() {
+        val result = analyzer.analyze(
+            "Your electricity will be disconnected tonight. Pay the outstanding bill " +
+                "immediately at http://bit.ly/power-pay or call 9876543210.",
+        )
+
+        assertEquals(RiskLevel.HIGH, result.level)
+        assertTrue(result.signals.any { it.id == "utility_threat" })
+        assertTrue(result.signals.any { it.id == "shortener" })
+    }
+
+    @Test
+    fun `obfuscated phishing link is decoded and flagged`() {
+        val result = analyzer.analyze(
+            "KYC update required: hxxp://sbi[.]kyc-verify[.]xyz",
+        )
+
+        assertTrue(result.level != RiskLevel.SAFE)
+        assertTrue(result.signals.any { it.id == "suspicious_link" })
+    }
+
+    @Test
+    fun `benign balance alert stays safe`() {
+        val result = analyzer.analyze(
+            "Your A/c XX1234 is debited for Rs 250 at a merchant. Available balance Rs 5,000. " +
+                "Not you? Call the number on the back of your card.",
+        )
+
+        assertEquals(RiskLevel.SAFE, result.level)
+    }
+
+    @Test
+    fun `task scam asks for a joining fee`() {
+        val result = analyzer.analyze(
+            "Simple tasks, earn Rs 3,000 daily. Join our Telegram group. " +
+                "Pay the Rs 499 registration fee to start.",
+        )
+
+        assertTrue(result.level != RiskLevel.SAFE)
+        assertTrue(result.signals.any { it.id == "job_investment" })
+        assertTrue(result.signals.any { it.id == "payment" })
+    }
+
+    @Test
+    fun `income tax refund phishing is not safe`() {
+        val result = analyzer.analyze(
+            "Income Tax refund of Rs 15,000 approved. Submit your bank details at " +
+                "http://refund-claim.top/verify",
+        )
+
+        assertTrue(result.level != RiskLevel.SAFE)
+        assertTrue(result.signals.any { it.id == "refund_scheme" })
+        assertTrue(result.signals.any { it.id == "suspicious_link" })
+    }
+
+    @Test
+    fun `hinglish bank threat is caught`() {
+        val result = analyzer.analyze(
+            "Aapka SBI account band ho jayega. KYC turant update karein: " +
+                "http://sbi-kyc-verify.xyz par card number aur OTP daalein.",
+        )
+
+        assertTrue(result.level != RiskLevel.SAFE)
+        assertTrue(result.signals.any { it.id == "kyc_bank" })
+        assertTrue(result.signals.any { it.id == "suspicious_link" })
+    }
+
+    @Test
+    fun `hinglish family emergency is high risk`() {
+        val result = analyzer.analyze(
+            "Mummy ye mera naya number hai. Accident ho gaya, hospital mein hoon. " +
+                "20,000 bhejo, papa ko mat batao.",
+        )
+
+        assertEquals(RiskLevel.HIGH, result.level)
+        assertTrue(result.signals.any { it.id == "family_emergency" })
+        assertTrue(result.signals.any { it.id == "secrecy" })
+    }
+
+    @Test
+    fun `benign hinglish chat stays safe`() {
+        val result = analyzer.analyze("Kal ghar aa rahe ho? Mummy ne khana banaya hai.")
+
+        assertEquals(RiskLevel.SAFE, result.level)
     }
 }

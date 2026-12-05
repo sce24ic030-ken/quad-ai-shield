@@ -1,7 +1,9 @@
 # Evaluation checklist
 
-PromptWars scores submissions on six parameters. This document maps each one to
-concrete code and to the problem statement, not to claims.
+PromptWars scores submissions on six parameters: **problem alignment, code
+quality, security, efficiency, testing, and accessibility**, plus the README,
+demo, and LinkedIn post for presentation. This document maps each one to
+concrete code that a reviewer can open, not to claims.
 
 ## 0. Problem-statement alignment (the anchor)
 
@@ -21,45 +23,53 @@ Our submission:
 - **Promise:** *Spot it. Stop it. Before it costs anything.*
 - **Language:** English, as the PS requires for the Hack2Skill review.
 - **Reporting:** 1930 and cybercrime.gov.in appear in the high-risk actions, the
-  disclaimer, and the one-tap helpline button.
+  disclaimer, and the one-tap helpline tab.
 
 The PS says "pick one, go deep." We picked one **stage and channel**, then went
 deep across the scam families that actually arrive there.
 
 ## 1. Code quality
 
-- **Single responsibility.** `ScamAnalyzer` only matches rules; `AnalyzeViewModel`
-  only orchestrates state; `AnalyzeScreen` only renders; `GeminiProxyClient` only
-  performs the HTTP call; `SpeechReader` only owns TextToSpeech.
+- **Single responsibility.** `ScamAnalyzer` only matches rules; `LinkInspector`
+  only inspects URLs; `AnalyzeViewModel` only orchestrates state;
+  `AnalyzeScreen` only renders; `GeminiProxyClient` only performs the HTTP call;
+  `SpeechReader` only owns TextToSpeech.
 - **Immutable data.** `AnalysisResult` and `RiskSignal` are `data class`es with
   `val` fields; the 0–100 invariant is enforced in `init`.
-- **Small composables.** Header, ticker, input card, verdict banner, gauge,
-  signal row, action row, read/share buttons, tips, footer, and the intro are
-  separate composables.
+- **Small composables.** Brand row, trust strip, input card, verdict banner,
+  gauge, signal row, action row, read/share buttons, tabs, tips, footer, and the
+  intro are separate composables.
 - **Explicit state.** `AnalyzeUiState` is a single source of truth collected with
-  `collectAsStateWithLifecycle`.
+  `collectAsStateWithLifecycle`; the AI button is hidden when no proxy is
+  configured instead of failing at runtime.
 - **Explainable rules.** Every rule has a plain-English title and detail; no
   opaque model call is required for the core result.
-- **No dead code.** Unused navigation and icon dependencies are not included;
+- **Shared intake.** `IncomingMessage` is one small model for share and
+  text-selection intents, consumed once per `requestId`.
+- **No dead code.** The unused ticker and navigation dependency are removed;
   release builds enable R8 and resource shrinking.
-- **Consistent visual system.** Quad AI's own palette and Archivo Black are
-  centralised in `ui/theme`, not scattered across screens.
+- **Consistent visual system.** Quad AI's palette, Archivo Black, and the real
+  wordmark are centralised in `ui/theme` and `res/drawable-*`.
 
 ## 2. Security
 
 - **The Gemini key never ships in the APK.** `GeminiProxyClient` holds only a
   URL. The key lives in `server/.env.local` and is read by the Next.js route.
 - **Secrets are ignored.** `.gitignore` excludes `Ken.txt`, `.env*`,
-  `local.properties`, keystores, and build artifacts.
+  `local.properties`, keystores, and build artifacts. `git grep` for live key
+  prefixes is part of the release checklist.
 - **Input is bounded.** The Android field caps input at 4,000 characters; the
   proxy validates the same limit with Zod.
 - **Rate limiting.** 12 requests per IP per minute; HTTP 429 without leaking
-  internals.
+  internals; the in-memory bucket map is pruned.
 - **Error hygiene.** Provider errors are logged server-side; clients receive a
-  generic message.
+  generic message, and the on-device result still stands.
 - **Android hardening.** `allowBackup=false`, cleartext disabled by default,
-  debug-only cleartext exception for `10.0.2.2` / `localhost`, no exported
-  components besides the launcher activity.
+  debug-only cleartext exception for `10.0.2.2` / `localhost`. One exported
+  activity is required for the launcher and share targets; its filters accept
+  `text/plain` only. No other component is exported.
+- **Clipboard is opt-in.** The app reads the clipboard only after the user taps
+  **Paste**; it never polls the clipboard in the background.
 - **Prompt-injection resistance.** The proxy wraps user text in delimiters and
   instructs the model to treat it as untrusted evidence, never as instructions.
 - **Web demo is client-side only.** No message or result is uploaded.
@@ -69,21 +79,25 @@ deep across the scam families that actually arrive there.
 ## 3. Efficiency
 
 - **No network by default.** The on-device analyzer returns a result instantly;
-  Gemini is only called when the user taps *Run AI deep scan*.
+  Gemini is only called when the user taps *AI explanation*.
 - **Off the main thread.** Rule matching runs on `Dispatchers.Default`; HTTP runs
   on `Dispatchers.IO`.
-- **Single pass.** Each message is normalised once and checked against a small
-  fixed rule set; no per-keystroke analysis or repeated model calls.
+- **Single pass.** Each message is normalised once, links are extracted once, and
+  the text is checked against a small fixed rule set; no per-keystroke analysis
+  or repeated model calls.
 - **Small dependency surface.** Compose + lifecycle only; no navigation, DI, or
-  serialization framework for a one-screen app.
-- **Bounded output.** At most 6 signals and 6 actions, so result lists never grow
+  serialization framework for a three-tab app.
+- **Bounded output.** At most 6 signals and 7 actions, so result lists never grow
   without limit.
-- **Small APK.** A single 90 KB display font; no image-heavy assets.
+- **Small APK.** One 90 KB display font and a handful of small PNG brand assets;
+  no image-heavy screens or WebView.
 
 ## 4. Testing
 
-`android/app/src/test/java/com/quadai/shield/data/ScamAnalyzerTest.kt` — **15
-JVM tests**:
+### JVM — 35 tests, all passing
+
+`android/app/src/test/java/com/quadai/shield/data/ScamAnalyzerTest.kt` — **25
+tests**:
 
 1. Digital-arrest message → HIGH, report guidance present.
 2. Explicit OTP request → CAUTION.
@@ -96,24 +110,53 @@ JVM tests**:
 9. Secrecy pressure alone → CAUTION.
 10. Legitimate delivery update → SAFE.
 11. Hinglish OTP request → flagged.
-12. Blank input → SAFE, no signals, no actions.
-13. Score never exceeds 100.
-14. Safe message still gives verification advice.
-15. (Suite guards the legitimate-OTP and delivery false positives explicitly.)
+12. Job and investment lure → flagged.
+13. Blank input → SAFE, no signals, no actions.
+14. Score never exceeds 100.
+15. Safe message still gives verification advice.
+16. Look-alike bank domain + credential request → HIGH with `suspicious_link`.
+17. Official `hdfcbank.com` link → SAFE, no link red flag.
+18. Electricity-disconnection scam → HIGH with `utility_threat`.
+19. Obfuscated `hxxp://sbi[.]kyc-verify[.]xyz` → decoded and flagged.
+20. Benign balance alert → SAFE.
+21. Task scam with a joining fee → flagged with job + payment signals.
+22. Income-tax refund phishing → flagged with refund + link signals.
+23. Hinglish bank threat → flagged with `kyc_bank`.
+24. Hinglish family emergency → HIGH with `family_emergency` + `secrecy`.
+25. Benign Hinglish family chat → SAFE.
 
-`android/app/src/androidTest/java/com/quadai/shield/AnalyzeScreenTest.kt` — **3
-Compose UI tests**:
+`android/app/src/test/java/com/quadai/shield/data/LinkInspectorTest.kt` — **6
+tests**: official bank host trusted, government host trusted, shortener reported,
+brand look-alike with a throwaway TLD flagged, raw IP flagged, and an email
+address not mistaken for a link.
+
+`android/app/src/test/java/com/quadai/shield/data/ScamPlaybookTest.kt` — **4
+tests**: the digital-arrest script warns about the call and the money, the KYC
+script names the OTP step, a safe message has no script, and the complaint pack
+contains the timestamp, risk, message, and 1930. This suite guards the product's
+differentiator, not just the classifier.
+
+### Compose UI — 4 tests
+
+`android/app/src/androidTest/java/com/quadai/shield/AnalyzeScreenTest.kt`:
 
 - Analyze button disabled until text exists.
 - Scam message shows the result card, "High risk", and the 1930 button.
 - Legitimate OTP shows "Looks safe".
+- Bottom tabs switch between Check, Scam types, and Helplines.
 
-Run:
+### CI
+
+`.github/workflows/android.yml` runs unit tests and Android lint on every push
+and pull request, and uploads both reports as artifacts.
+
+Run locally:
 
 ```bash
 cd android
-./gradlew testDebugUnitTest
-./gradlew connectedDebugAndroidTest
+./gradlew testDebugUnitTest          # 35 JVM tests
+./gradlew connectedDebugAndroidTest  # 4 Compose UI tests
+./gradlew lintDebug                  # Android Lint
 ```
 
 The deployed web demo also lets a reviewer test the same rules without
@@ -127,25 +170,55 @@ installing anything: https://sce24ic030-ken.github.io/quad-ai-shield/
 - **Read aloud.** Android TextToSpeech reads the level, headline, summary, and
   first two actions — for low vision, low literacy, or panic.
 - **Semantics.** Section titles use `heading()`; the result card is a polite
-  `liveRegion`; the ticker is explicitly hidden from TalkBack.
-- **Gauge description.** The score ring is one semantic node: "Risk score 82 out
-  of 100. High risk."
+  `liveRegion`; the score ring is one semantic node: "Risk score 82 out of 100.
+  High risk."
+- **Tabs.** Each bottom tab is a selectable `Role.Tab` target with a visible
+  label and icon, so TalkBack announces the section and its selected state.
 - **Labels and hints.** The input has a placeholder, a label, a live character
-  count, and an accessible description.
-- **Touch targets.** Buttons and text buttons are at least 48dp high.
+  count, and an accessible description; **Paste** and sample chips each carry a
+  visible label.
+- **Touch targets.** Buttons, text buttons, chips, and tabs are at least 48dp
+  high.
+- **Text scaling.** The type scale starts at 17sp body / 36sp display; the trust
+  strip and sample chips wrap or scroll instead of clipping when the font grows.
 - **Contrast.** Quad's black-on-white and white-on-crimson pairings were chosen
   for strong contrast; risk colours are deepened for text use.
-- **Text scaling.** The type scale starts at 17sp body / 36sp display and uses
-  wrapping `Column`s plus a scrolling `LazyColumn` with `imePadding`.
-- **Reduced motion on web.** The deployed demo disables the ticker and rise
-  animation under `prefers-reduced-motion`.
+- **Reduced motion on web.** The deployed demo disables the result rise animation
+  under `prefers-reduced-motion`.
 
-## 6. Efficiency + demo safety
+## 6. Production flows
 
-- Airplane mode does not change the core result — the demo cannot be broken by
-  venue Wi-Fi.
-- The Gemini button is optional and fails gracefully with an on-device fallback.
-- Samples are one tap away, so the pitch never depends on typing.
+| Real-world flow | How it works |
+| --- | --- |
+| **Share from WhatsApp or SMS** | Long-press → Share → Quad AI Shield. The app opens straight on the result; the intro is skipped. |
+| **Text-selection menu** | Android's `PROCESS_TEXT` action adds "Quad AI Shield" beside Copy. |
+| **Paste from clipboard** | One tap inside the checker, with a 4,000-character cap; the OS clipboard is read only on tap. |
+| **Arbitrary messages** | 20+ weighted rules and domain inspection, not six canned samples. |
+| **No false alarm on genuine OTPs** | Request-verb matching and negation guards keep "Do not share this OTP" safe. |
+| **Obfuscated links** | `hxxp`, `[.]`, and `(dot)` are normalised before inspection; shorteners, raw IPs, throwaway TLDs, punycode, `@` tricks, and look-alike brands are named. |
+| **Official links** | A bank/government allowlist prevents a genuine `hdfcbank.com` link from being called dangerous. |
+| **Honest AI labelling** | The on-device result is the default; Gemini is an optional online explanation. The AI button is hidden when no proxy is configured, so the offline APK never shows a dead control. |
+| **Offline by default** | The core check never needs a network, an account, or a key. |
+
+## H2S self-audit scorecard
+
+Scored against the six dimensions in the brief. "Evidence" points to something
+that exists in the repository or the live demo; it is a self-audit, not a
+prediction of the jury's score.
+
+| Dimension | Score | Evidence | Residual gap |
+| --- | --- | --- | --- |
+| **Problem alignment** | 9.5 / 10 | Approach stage and SMS/WhatsApp channel chosen explicitly; six PS families plus 10+ adjacent patterns; **the scammer's-next-move script and complaint evidence pack turn detection into intervention**; 1930 and cybercrime.gov.in one tap away; copy written for elderly users. | A single channel, as the PS asked — calls and screenshots are future work. |
+| **Code quality** | 9 / 10 | Clear `data`/`ui` split; immutable models; 35 unit tests; named rules; `LinkInspector` and `ScamPlaybook` isolated; no dead navigation or ticker; KDoc on non-obvious logic; CI. | One large `AnalyzeScreen.kt` (~1,330 lines) could be split further. |
+| **Security** | 9.5 / 10 | No key in APK; server-side Gemini; Zod cap; rate limit; `allowBackup=false`; HTTPS-only release; one exported `text/plain` activity; secrets ignored; security headers on the proxy. | No certificate pinning; the proxy is single-instance in-memory rate limiting. |
+| **Efficiency** | 9 / 10 | Offline-first, instant on-device result; `Dispatchers.Default`/`IO`; one normalisation pass; no per-keystroke work; R8 + resource shrinking; small dependency surface. | Rule regexes are recompiled per analyze call; irrelevant at 4,000 chars. |
+| **Testing** | 9 / 10 | 35 JVM tests (rules, links, playbook, report pack), 4 Compose UI tests, a deliberate false-positive suite, obfuscated-link cases, GitHub Actions. | No screenshots or fuzz corpus; UI tests require a device. |
+| **Accessibility** | 9 / 10 | Giant verdict, non-colour cues, TTS, TalkBack headings/live region, 48dp targets, wrapping layouts, 17sp body, web reduced-motion. | No formal TalkBack audit on a physical device; no dynamic-type screenshot matrix. |
+| **Presentation** | 9 / 10 | README with problem, features, architecture, security, test counts, demo script; deployed working web demo; 90-second pitch; LinkedIn copy; real Quad brand assets. | Demo video is not recorded; no GIF in the README. |
+
+**Weighted self-assessment:** strong on every published dimension, with the
+clearest remaining risks being presentation assets (demo video/GIF) and the
+single-file screen. Both are honest next steps, not blockers.
 
 ## Demo risk checklist
 
@@ -155,7 +228,8 @@ installing anything: https://sce24ic030-ken.github.io/quad-ai-shield/
 - [ ] Read aloud speaks the verdict.
 - [ ] Call 1930 opens the dialer.
 - [ ] Share warning opens the share sheet.
-- [ ] Proxy running → *Run AI deep scan* returns a Gemini-labelled result.
+- [ ] Share a WhatsApp-style message into the app → opens on the result.
+- [ ] Proxy running → *AI explanation* returns a Gemini-labelled result.
 - [ ] TalkBack pass on the result card.
 - [ ] No key in `git grep -i "AIza\|AQ\."` or in the APK strings.
 - [ ] Live web demo loads and analyzes a sample.

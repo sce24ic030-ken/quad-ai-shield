@@ -30,3 +30,7 @@ Thumbs.db
 
 # Tooling
 .playwright-mcp/
+
+# Kotlin build cache
+android/.kotlin/
+screens/ui*.xml

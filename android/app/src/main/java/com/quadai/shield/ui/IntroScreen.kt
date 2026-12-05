@@ -3,6 +3,7 @@ package com.quadai.shield.ui
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,11 +13,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,8 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -38,8 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quadai.shield.R
-import com.quadai.shield.ui.components.QuadTicker
-import com.quadai.shield.ui.theme.ArchivoBlack
 import com.quadai.shield.ui.theme.QuadCrimson
 import com.quadai.shield.ui.theme.QuadGray
 import com.quadai.shield.ui.theme.QuadInk
@@ -48,9 +44,8 @@ import com.quadai.shield.ui.theme.QuadPaperWarm
 import kotlinx.coroutines.delay
 
 /**
- * A short, skippable title card in the event's own visual language:
- * Quad AI wordmark, crimson accent, PromptWars badge, and the running ticker.
- * It doubles as the app's "belongs to this event" moment in the demo.
+ * A short, skippable product title card using Quad AI's real wordmark.
+ * It appears once per launch, never when the user shares a message in.
  */
 @Composable
 fun IntroScreen(onFinished: () -> Unit) {
@@ -61,14 +56,14 @@ fun IntroScreen(onFinished: () -> Unit) {
         label = "introAlpha",
     )
     val scale by animateFloatAsState(
-        targetValue = if (visible) 1f else 0.9f,
+        targetValue = if (visible) 1f else 0.94f,
         animationSpec = tween(700, easing = FastOutSlowInEasing),
         label = "introScale",
     )
 
     LaunchedEffect(Unit) {
         visible = true
-        delay(2_600)
+        delay(2_200)
         onFinished()
     }
 
@@ -78,7 +73,7 @@ fun IntroScreen(onFinished: () -> Unit) {
             .background(QuadPaper)
             .clickable { onFinished() }
             .semantics {
-                contentDescription = "Quad AI Shield. PromptWars × Quad AI. Tap to continue."
+                contentDescription = "Quad AI Shield. Spot it. Stop it. Tap to continue."
             }
             .systemBarsPadding()
             .padding(24.dp),
@@ -94,36 +89,23 @@ fun IntroScreen(onFinished: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(76.dp)
-                    .clip(CircleShape)
-                    .background(QuadCrimson),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_shield),
-                    contentDescription = null,
-                    tint = QuadPaper,
-                    modifier = Modifier.size(42.dp),
+            Image(
+                painter = painterResource(R.drawable.quad_ai_wordmark),
+                contentDescription = stringResource(R.string.brand_content_desc),
+                modifier = Modifier.height(46.dp),
+                contentScale = ContentScale.Fit,
+            )
+            Spacer(Modifier.height(20.dp))
+            Surface(color = QuadPaperWarm, shape = RoundedCornerShape(50)) {
+                Text(
+                    text = stringResource(R.string.intro_kicker),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = QuadCrimson,
+                    letterSpacing = 2.sp,
                 )
             }
-            Spacer(Modifier.height(24.dp))
-            Text(
-                text = stringResource(R.string.brand_quad),
-                fontFamily = ArchivoBlack,
-                fontSize = 30.sp,
-                color = QuadInk,
-                letterSpacing = (-0.5).sp,
-            )
-            Text(
-                text = stringResource(R.string.brand_shield),
-                fontFamily = ArchivoBlack,
-                fontSize = 58.sp,
-                color = QuadCrimson,
-                letterSpacing = (-1).sp,
-            )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(28.dp))
             Text(
                 text = stringResource(R.string.intro_title),
                 style = MaterialTheme.typography.displaySmall,
@@ -136,16 +118,6 @@ fun IntroScreen(onFinished: () -> Unit) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = QuadGray,
             )
-            Spacer(Modifier.height(16.dp))
-            Surface(color = QuadPaperWarm, shape = RoundedCornerShape(50)) {
-                Text(
-                    text = stringResource(R.string.intro_kicker),
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = QuadCrimson,
-                    letterSpacing = 2.sp,
-                )
-            }
         }
 
         Column(
@@ -167,9 +139,7 @@ fun IntroScreen(onFinished: () -> Unit) {
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
-            Spacer(Modifier.height(16.dp))
-            QuadTicker()
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(14.dp))
             Text(
                 text = stringResource(R.string.intro_skip),
                 style = MaterialTheme.typography.bodySmall,

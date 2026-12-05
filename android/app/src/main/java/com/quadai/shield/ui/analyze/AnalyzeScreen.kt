@@ -1,6 +1,7 @@
 package com.quadai.shield.ui.analyze
 
 import android.content.Context
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
@@ -10,11 +11,14 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,12 +27,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,6 +43,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -57,20 +64,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -84,6 +99,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,30 +107,64 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.quadai.shield.R
+import com.quadai.shield.IncomingMessage
 import com.quadai.shield.data.AnalysisResult
 import com.quadai.shield.data.AnalysisSource
 import com.quadai.shield.data.RiskLevel
 import com.quadai.shield.data.RiskSignal
 import com.quadai.shield.data.Sample
-import com.quadai.shield.ui.components.QuadTicker
-import com.quadai.shield.ui.theme.ArchivoBlack
+import com.quadai.shield.data.ScamMove
+import com.quadai.shield.data.buildReportPack
+import com.quadai.shield.data.scamScript
 import com.quadai.shield.ui.theme.QuadCrimson
 import com.quadai.shield.ui.theme.QuadInk
+import com.quadai.shield.ui.theme.QuadPaper
 import com.quadai.shield.ui.theme.QuadPaperWarm
 import com.quadai.shield.ui.theme.QuadShieldTheme
 import java.util.Locale
+import kotlinx.coroutines.launch
+
+/** The three purposes of the app, always one tap apart. */
+enum class AppTab(
+    @param:StringRes val labelRes: Int,
+    val icon: ImageVector,
+    val tag: String,
+) {
+    CHECK(R.string.tab_check, Icons.Filled.Search, TestTags.TAB_CHECK),
+    TYPES(R.string.tab_types, Icons.Filled.Warning, TestTags.TAB_TYPES),
+    HELP(R.string.tab_help, Icons.Filled.Phone, TestTags.TAB_HELP),
+}
 
 @Composable
-fun AnalyzeRoute(viewModel: AnalyzeViewModel = viewModel()) {
+fun AnalyzeRoute(
+    incomingMessage: IncomingMessage? = null,
+    viewModel: AnalyzeViewModel = viewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var selectedTab by rememberSaveable { mutableStateOf(AppTab.CHECK) }
+
+    // A message shared from WhatsApp, SMS, or any other app is checked once
+    // per share and always lands on the Check tab.
+    LaunchedEffect(incomingMessage?.requestId) {
+        val incoming = incomingMessage ?: return@LaunchedEffect
+        selectedTab = AppTab.CHECK
+        viewModel.checkIncoming(incoming.text)
+    }
+
     AnalyzeScreen(
         state = state,
         aiAvailable = viewModel.aiAvailable,
+        selectedTab = selectedTab,
+        onTabSelected = { selectedTab = it },
         onTextChange = viewModel::onTextChange,
         onClear = viewModel::clear,
         onAnalyze = viewModel::analyze,
         onExplain = viewModel::explainWithAi,
         onSample = viewModel::useSample,
+        onTrySample = { sample ->
+            viewModel.useSample(sample)
+            selectedTab = AppTab.CHECK
+        },
     )
 }
 
@@ -128,24 +178,32 @@ fun AnalyzeScreen(
     onExplain: () -> Unit,
     onSample: (Sample) -> Unit,
     modifier: Modifier = Modifier,
+    selectedTab: AppTab = AppTab.CHECK,
+    onTabSelected: (AppTab) -> Unit = {},
+    onTrySample: (Sample) -> Unit = onSample,
 ) {
     val listState = rememberLazyListState()
     val result = state.result
     val context = LocalContext.current
     val speech = rememberSpeechReader()
+    val scope = rememberCoroutineScope()
+
+    // A fresh launch always starts at the top of the chosen tab.
+    LaunchedEffect(Unit) { listState.scrollToItem(0) }
 
     // Bring the result into view after a check, especially on small phones
     // where the input card fills the first screen. Stop any previous readout.
-    LaunchedEffect(result) {
+    LaunchedEffect(result, selectedTab) {
         speech.stop()
-        if (result != null) {
-            listState.animateScrollToItem(2)
+        if (selectedTab == AppTab.CHECK && result != null) {
+            listState.animateScrollToItem(3)
         }
     }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = { AppTabBar(selected = selectedTab, onSelected = onTabSelected) },
     ) { innerPadding ->
         LazyColumn(
             state = listState,
@@ -153,37 +211,103 @@ fun AnalyzeScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .imePadding(),
-            contentPadding = PaddingValues(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            item(key = "header") { Header() }
-            item(key = "ticker") { QuadTicker() }
-            item(key = "input") {
-                InputCard(
-                    text = state.text,
-                    isAnalyzing = state.isAnalyzing,
-                    onTextChange = onTextChange,
-                    onClear = onClear,
-                    onAnalyze = onAnalyze,
-                    onSample = onSample,
-                )
+            when (selectedTab) {
+                AppTab.CHECK -> {
+                    item(key = "header") { Header() }
+                    item(key = "trust") { TrustStrip() }
+                    item(key = "input") {
+                        InputCard(
+                            text = state.text,
+                            isAnalyzing = state.isAnalyzing,
+                            onTextChange = onTextChange,
+                            onClear = onClear,
+                            onAnalyze = onAnalyze,
+                            onSample = onSample,
+                        )
+                    }
+                    if (result != null) {
+                        item(key = "result") {
+                            ResultCard(
+                                result = result,
+                                message = state.text,
+                                aiAvailable = aiAvailable,
+                                isExplaining = state.isExplaining,
+                                aiFailed = state.aiFailed,
+                                onExplain = onExplain,
+                                onReadAloud = { speech.speak(result.spokenText(context)) },
+                                onCheckAnother = {
+                                    onClear()
+                                    scope.launch { listState.animateScrollToItem(2) }
+                                },
+                            )
+                        }
+                    } else {
+                        item(key = "checks") { WhatWeCheckCard() }
+                    }
+                    item(key = "tips") { SafetyTips() }
+                    item(key = "footer") { Footer() }
+                }
+
+                AppTab.TYPES -> scamTypesContent(onTrySample = onTrySample)
+                AppTab.HELP -> helpContent()
             }
-            if (result != null) {
-                item(key = "result") {
-                    ResultCard(
-                        result = result,
-                        aiAvailable = aiAvailable,
-                        isExplaining = state.isExplaining,
-                        aiFailed = state.aiFailed,
-                        onExplain = onExplain,
-                        onReadAloud = { speech.speak(result.spokenText(context)) },
+        }
+    }
+}
+
+@Composable
+private fun AppTabBar(selected: AppTab, onSelected: (AppTab) -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 10.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            AppTab.entries.forEach { tab ->
+                val active = tab == selected
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .selectable(
+                            selected = active,
+                            onClick = { onSelected(tab) },
+                            role = Role.Tab,
+                        )
+                        .testTag(tab.tag)
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(if (active) QuadPaperWarm else Color.Transparent)
+                            .padding(horizontal = 18.dp, vertical = 4.dp),
+                    ) {
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = null,
+                            tint = if (active) QuadCrimson else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                    Text(
+                        text = stringResource(tab.labelRes),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                        color = if (active) QuadCrimson else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            } else {
-                item(key = "checks") { WhatWeCheckCard() }
             }
-            item(key = "tips") { SafetyTips() }
-            item(key = "footer") { Footer() }
         }
     }
 }
@@ -191,49 +315,7 @@ fun AnalyzeScreen(
 @Composable
 private fun Header() {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(QuadCrimson),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_shield),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(28.dp),
-                )
-            }
-            val brandQuad = stringResource(R.string.brand_quad)
-            val brandShield = stringResource(R.string.brand_shield)
-            Text(
-                text = buildAnnotatedString {
-                    append(brandQuad)
-                    append(" ")
-                    val shieldStart = length
-                    append(brandShield)
-                    addStyle(SpanStyle(color = QuadCrimson), shieldStart, length)
-                },
-                fontFamily = ArchivoBlack,
-                fontSize = 20.sp,
-                color = QuadInk,
-            )
-            Spacer(Modifier.weight(1f))
-            Surface(color = QuadPaperWarm, shape = RoundedCornerShape(50)) {
-                Text(
-                    text = stringResource(R.string.event_short),
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        BrandRow()
 
         val hero = stringResource(R.string.hero_title)
         val accentStart = hero.indexOf("costs you")
@@ -263,6 +345,67 @@ private fun Header() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TrustStrip() {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        TrustItem(Icons.Filled.Lock, R.string.trust_private)
+        TrustItem(Icons.Filled.CheckCircle, R.string.trust_on_device)
+        TrustItem(Icons.Filled.Search, R.string.trust_offline)
+    }
+}
+
+@Composable
+private fun TrustItem(icon: ImageVector, @StringRes labelRes: Int) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = QuadCrimson,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(
+            text = stringResource(labelRes),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+internal fun BrandRow() {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Image(
+            painter = painterResource(R.drawable.quad_ai_wordmark),
+            contentDescription = stringResource(R.string.brand_content_desc),
+            modifier = Modifier.height(25.dp),
+            contentScale = ContentScale.Fit,
+        )
+        Spacer(Modifier.weight(1f))
+        Surface(color = QuadPaperWarm, shape = RoundedCornerShape(50)) {
+            Text(
+                text = stringResource(R.string.brand_product),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp,
+                color = QuadCrimson,
+            )
+        }
+    }
+}
+
 @Composable
 private fun InputCard(
     text: String,
@@ -272,6 +415,18 @@ private fun InputCard(
     onAnalyze: () -> Unit,
     onSample: (Sample) -> Unit,
 ) {
+    val context = LocalContext.current
+
+    fun pasteFromClipboard() {
+        val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+        val clip = clipboard.primaryClip ?: return
+        if (clip.itemCount == 0) return
+        val value = clip.getItemAt(0).coerceToText(context)?.toString().orEmpty()
+        if (value.isNotBlank()) {
+            onTextChange(value.take(AnalyzeViewModel.MAX_INPUT))
+        }
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -292,6 +447,14 @@ private fun InputCard(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
+                TextButton(
+                    onClick = { pasteFromClipboard() },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag(TestTags.PASTE),
+                ) {
+                    Text(stringResource(R.string.paste))
+                }
                 if (text.isNotEmpty()) {
                     TextButton(
                         onClick = onClear,
@@ -328,20 +491,42 @@ private fun InputCard(
             )
 
             Text(
+                text = stringResource(R.string.share_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Text(
                 text = stringResource(R.string.samples_label),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            val fadeColor = MaterialTheme.colorScheme.surface
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush = Brush.horizontalGradient(
+                                listOf(Color.Transparent, fadeColor),
+                            ),
+                            topLeft = Offset(size.width - 24.dp.toPx(), 0f),
+                            size = Size(24.dp.toPx(), size.height),
+                        )
+                    },
             ) {
-                Sample.entries.forEach { sample ->
-                    FilterChip(
-                        selected = false,
-                        onClick = { onSample(sample) },
-                        label = { Text(stringResource(sample.labelRes)) },
-                    )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Sample.entries.forEach { sample ->
+                        FilterChip(
+                            selected = false,
+                            onClick = { onSample(sample) },
+                            label = { Text(stringResource(sample.labelRes)) },
+                        )
+                    }
                 }
             }
 
@@ -415,11 +600,13 @@ private fun CheckRow(@StringRes textRes: Int) {
 @Composable
 private fun ResultCard(
     result: AnalysisResult,
+    message: String,
     aiAvailable: Boolean,
     isExplaining: Boolean,
     aiFailed: Boolean,
     onExplain: () -> Unit,
     onReadAloud: () -> Unit,
+    onCheckAnother: () -> Unit,
 ) {
     val context = LocalContext.current
     val accent = result.level.accent()
@@ -430,6 +617,9 @@ private fun ResultCard(
         result.actions.firstOrNull().orEmpty(),
     )
     val shareTitle = stringResource(R.string.share_title)
+    val reportTitle = stringResource(R.string.report_pack_title)
+    val script = remember(result) { scamScript(result) }
+    val reportPack = remember(result, message) { buildReportPack(result, message) }
 
     fun shareWarning() {
         val send = Intent(Intent.ACTION_SEND).apply {
@@ -437,6 +627,14 @@ private fun ResultCard(
             putExtra(Intent.EXTRA_TEXT, shareText)
         }
         context.startActivity(Intent.createChooser(send, shareTitle))
+    }
+
+    fun shareReportPack() {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, reportPack)
+        }
+        context.startActivity(Intent.createChooser(send, reportTitle))
     }
 
     fun callHelpline() {
@@ -458,6 +656,25 @@ private fun ResultCard(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             VerdictBanner(level = result.level)
+
+            if (result.level == RiskLevel.HIGH) {
+                Button(
+                    onClick = { callHelpline() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 54.dp)
+                        .testTag(TestTags.CALL_HELPLINE),
+                    shape = RoundedCornerShape(50),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Phone,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.call_helpline))
+                }
+            }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -491,6 +708,34 @@ private fun ResultCard(
                 color = MaterialTheme.colorScheme.onSurface,
             )
 
+            if (message.isNotBlank()) {
+                Surface(
+                    color = QuadPaperWarm,
+                    shape = RoundedCornerShape(16.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.checked_message),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 4,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+
+            if (script.isNotEmpty()) {
+                ScamScriptCard(moves = script)
+            }
+
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionTitle(R.string.signals_title)
                 if (result.signals.isEmpty()) {
@@ -523,25 +768,6 @@ private fun ResultCard(
                 }
             }
 
-            if (result.level == RiskLevel.HIGH) {
-                Button(
-                    onClick = { callHelpline() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 52.dp)
-                        .testTag(TestTags.CALL_HELPLINE),
-                    shape = RoundedCornerShape(50),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Phone,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.call_helpline))
-                }
-            }
-
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = onReadAloud,
@@ -549,6 +775,7 @@ private fun ResultCard(
                         .weight(1f)
                         .heightIn(min = 48.dp),
                     shape = RoundedCornerShape(50),
+                    contentPadding = PaddingValues(horizontal = 10.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
@@ -556,7 +783,7 @@ private fun ResultCard(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.read_aloud))
+                    Text(stringResource(R.string.read_aloud), maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = { shareWarning() },
@@ -564,6 +791,7 @@ private fun ResultCard(
                         .weight(1f)
                         .heightIn(min = 48.dp),
                     shape = RoundedCornerShape(50),
+                    contentPadding = PaddingValues(horizontal = 10.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Share,
@@ -571,8 +799,18 @@ private fun ResultCard(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.share_warning))
+                    Text(stringResource(R.string.share_warning), maxLines = 1)
                 }
+            }
+
+            OutlinedButton(
+                onClick = { shareReportPack() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                shape = RoundedCornerShape(50),
+            ) {
+                Text(stringResource(R.string.report_pack))
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -643,6 +881,23 @@ private fun ResultCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            OutlinedButton(
+                onClick = onCheckAnother,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .testTag(TestTags.CHECK_ANOTHER),
+                shape = RoundedCornerShape(50),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.check_another))
+            }
         }
     }
 }
@@ -764,6 +1019,60 @@ private fun RiskGauge(score: Int, level: RiskLevel) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@Composable
+private fun ScamScriptCard(moves: List<ScamMove>) {
+    Surface(color = QuadPaperWarm, shape = RoundedCornerShape(20.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    text = stringResource(R.string.script_title),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = QuadCrimson,
+                    letterSpacing = 1.sp,
+                )
+                Text(
+                    text = stringResource(R.string.script_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            moves.forEachIndexed { index, move ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .background(QuadInk, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "${index + 1}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = QuadPaper,
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = move.title,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            text = "“${move.line}”",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -901,7 +1210,7 @@ private fun SectionTitle(@StringRes titleRes: Int) {
 }
 
 @Composable
-private fun Footer() {
+internal fun Footer() {
     Text(
         text = stringResource(R.string.footer),
         style = MaterialTheme.typography.bodySmall,

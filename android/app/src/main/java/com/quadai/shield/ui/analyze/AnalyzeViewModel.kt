@@ -60,6 +60,14 @@ class AnalyzeViewModel(
         analyze()
     }
 
+    /** Loads text shared from another app and checks it immediately. */
+    fun checkIncoming(value: String) {
+        val trimmed = value.trim().take(MAX_INPUT)
+        if (trimmed.isEmpty()) return
+        _uiState.value = AnalyzeUiState(text = trimmed)
+        analyze()
+    }
+
     fun analyze() {
         val text = _uiState.value.text.trim()
         if (text.isEmpty()) return
