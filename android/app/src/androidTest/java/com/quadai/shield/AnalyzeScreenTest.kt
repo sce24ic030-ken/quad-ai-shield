@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.quadai.shield.ui.analyze.TestTags
@@ -47,7 +48,7 @@ class AnalyzeScreenTest {
         }
 
         composeRule.onNodeWithText("High risk").assertIsDisplayed()
-        composeRule.onNodeWithText("What we spotted").assertIsDisplayed()
+        composeRule.onNodeWithText("What we spotted").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Call 1930 now").assertIsDisplayed()
     }
 
