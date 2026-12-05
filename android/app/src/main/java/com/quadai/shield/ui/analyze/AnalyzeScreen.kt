@@ -13,7 +13,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +32,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -72,10 +70,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -212,7 +208,7 @@ fun AnalyzeScreen(
                 .padding(innerPadding)
                 .imePadding(),
             contentPadding = PaddingValues(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             when (selectedTab) {
                 AppTab.CHECK -> {
@@ -314,7 +310,7 @@ private fun AppTabBar(selected: AppTab, onSelected: (AppTab) -> Unit) {
 
 @Composable
 private fun Header() {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BrandRow()
 
         val hero = stringResource(R.string.hero_title)
@@ -435,8 +431,8 @@ private fun InputCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -472,7 +468,7 @@ private fun InputCard(
                     .fillMaxWidth()
                     .testTag(TestTags.INPUT),
                 placeholder = { Text(stringResource(R.string.input_placeholder)) },
-                minLines = 4,
+                minLines = 3,
                 maxLines = 8,
                 shape = RoundedCornerShape(16.dp),
                 keyboardOptions = KeyboardOptions(
@@ -501,32 +497,16 @@ private fun InputCard(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            val fadeColor = MaterialTheme.colorScheme.surface
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .drawWithContent {
-                        drawContent()
-                        drawRect(
-                            brush = Brush.horizontalGradient(
-                                listOf(Color.Transparent, fadeColor),
-                            ),
-                            topLeft = Offset(size.width - 24.dp.toPx(), 0f),
-                            size = Size(24.dp.toPx(), size.height),
-                        )
-                    },
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Sample.entries.forEach { sample ->
-                        FilterChip(
-                            selected = false,
-                            onClick = { onSample(sample) },
-                            label = { Text(stringResource(sample.labelRes)) },
-                        )
-                    }
+                Sample.entries.forEach { sample ->
+                    FilterChip(
+                        selected = false,
+                        onClick = { onSample(sample) },
+                        label = { Text(stringResource(sample.chipLabelRes)) },
+                    )
                 }
             }
 

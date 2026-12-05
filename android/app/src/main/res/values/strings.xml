@@ -8,11 +8,12 @@
     <string name="event_badge">PROMPTWARS × QUAD AI</string>
     <string name="event_short">PROMPTWARS</string>
     <string name="ticker">SPOT IT  •  STOP IT  •  BEFORE IT COSTS ANYTHING  •  WORKS OFFLINE  •  </string>
-    <string name="intro_kicker">FRAUD SHIELD</string>
+    <string name="intro_kicker">SMS &amp; WHATSAPP · CHECK A MESSAGE</string>
     <string name="intro_title">SPOT IT.\nSTOP IT.</string>
     <string name="intro_sub">Before it costs anything.</string>
     <string name="intro_events">PromptWars × Quad AI · Hack2Skill · Google for Developers</string>
     <string name="intro_skip">Tap to continue</string>
+    <string name="intro_cta">Start checking</string>
     <string name="tagline">Spot it. Stop it. Before it costs anything.</string>
     <string name="hero_title">Spot the scam before it costs you.</string>
     <string name="hero_body">Paste a suspicious SMS or WhatsApp message. We name the tactics, show the scammer\'s next move, inspect the links, and tell you exactly what to do — privately, on your device.</string>
@@ -38,6 +39,12 @@
     <string name="sample_kyc">KYC scam</string>
     <string name="sample_family">Family emergency</string>
     <string name="sample_job">Job lure</string>
+    <string name="chip_digital_arrest">Digital arrest</string>
+    <string name="chip_upi_refund">UPI refund</string>
+    <string name="chip_courier">Courier</string>
+    <string name="chip_kyc">KYC</string>
+    <string name="chip_family">Family</string>
+    <string name="chip_job">Job</string>
 
     <string name="tab_check">Check</string>
     <string name="tab_types">Scam types</string>

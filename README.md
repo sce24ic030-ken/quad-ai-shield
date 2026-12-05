@@ -16,6 +16,15 @@ next, in seconds, on the device.
 | 📱 **Android APK** | https://github.com/sce24ic030-ken/quad-ai-shield/releases/latest |
 | 💻 **Source** | https://github.com/sce24ic030-ken/quad-ai-shield |
 
+## Screens
+
+<p align="center">
+  <img src="screens/ui-intro2.png" width="230" alt="Quad AI Shield intro" />
+  <img src="screens/ui-home.png" width="230" alt="Check a suspicious message" />
+  <img src="screens/rel-result.png" width="230" alt="High-risk verdict with one-tap 1930" />
+  <img src="screens/rel-script.png" width="230" alt="The scammer's next move" />
+</p>
+
 ---
 
 ## The problem, in one line
