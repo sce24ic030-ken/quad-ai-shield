@@ -75,7 +75,7 @@ and still reaches **HIGH RISK**. That is the second differentiator: not just
 
 ### How AI was used
 
-AI was the build tool, not the verdict. Google Antigravity and Gemini helped
+AI was the build tool, not the verdict. Gemini and an AI coding assistant helped
 generate the first draft of the rule taxonomy, Hinglish variants, adversarial
 test messages, false-positive cases, and the UI copy. Every rule was then
 reviewed and tested by hand.

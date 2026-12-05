@@ -57,6 +57,8 @@ Shorteners, raw IPs, throwaway domains, `@` tricks, and look-alikes such as
 
 Kotlin + Jetpack Compose, an explainable on-device rule engine with 37 JVM tests
 and 4 Compose UI tests. No server, no API key, no network permission, no account.
+AI was the build tool — Gemini and an AI coding assistant helped draft the taxonomy and the
+adversarial tests — but the verdict is deterministic and works in airplane mode.
 
 The web demo runs entirely in your browser:
 https://sce24ic030-ken.github.io/quad-ai-shield/

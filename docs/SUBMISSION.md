@@ -15,6 +15,16 @@ An elderly-first, fully offline scam checker for SMS and WhatsApp that names the
 tactic, shows the scammer's next move, and builds a complaint-ready evidence
 pack in one tap.
 
+## Short description (if the field is tight)
+
+**25 words:** A fully offline SMS and WhatsApp scam checker that names the
+tactic, shows the scammer's next move, and puts 1930 one tap away.
+
+**50 words:** Quad AI Shield checks SMS and WhatsApp messages entirely on the
+phone. It names the tactics, inspects the link, shows the scammer's next move,
+and builds a complaint-ready evidence pack. No account, no upload, no internet
+permission. Perfect-English AI scams with no link still score HIGH.
+
 ## Project description
 
 **The problem**
@@ -69,7 +79,7 @@ airplane mode, cannot hallucinate a verdict, and cannot be prompt-injected.
 
 AI was used as the build tool, with human review:
 
-- **Google Antigravity + Gemini** helped draft the scam-family taxonomy, Hinglish
+- **Google Gemini + an AI coding assistant** helped draft the scam-family taxonomy, Hinglish
   variants, adversarial test messages, false-positive cases, and UI copy.
 - Prompts paired a realistic transcript with the question "which tactic is this,
   and what is the next move?" The output was turned into named, weighted rules.

@@ -61,10 +61,12 @@ Call monitoring needs permissions and audio access that would hurt privacy and
 reliability. The message is where the approach actually happens.
 
 **Is the AI doing the detection?**
-No. The app is deliberately deterministic: explainable rules, with no LLM in the
-verdict path. That is why it works in airplane mode, cannot hallucinate a
-verdict, and cannot be prompt-injected. The AI-written sample shows the rules
-catch the con without a model.
+No. AI was the build tool: Gemini and an AI coding assistant helped draft the scam taxonomy,
+the Hinglish variants, and the adversarial tests. The verdict itself is
+deliberately deterministic — explainable rules, with no LLM in the decision path.
+That is why it works in airplane mode, cannot hallucinate a verdict, and cannot
+be prompt-injected. The AI-written sample shows the rules catch the con without a
+model at runtime.
 
 **What makes this different from every scam checker?**
 The script. We don't stop at "suspicious" — we show the three-step play this scam
@@ -80,8 +82,8 @@ suite and in the live demo.
 
 **What makes this production-ready rather than a demo?**
 Real intake (share sheet, text selection, clipboard), arbitrary messages rather
-than canned samples, obfuscated-link decoding, an official-domain allowlist,
-honest AI labelling, CI, and tests for both scams and false positives. Six scam
+than canned samples, obfuscated-link decoding, an official-domain allowlist, no
+network permission, CI, and tests for both scams and false positives. Six scam
 families, three tabs: check, learn, act.
 
 **What would you build next?**
