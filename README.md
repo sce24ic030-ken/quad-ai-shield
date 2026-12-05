@@ -73,6 +73,19 @@ use to move money. The **AI-written** example in the app is fluent, has no link,
 and still reaches **HIGH RISK**. That is the second differentiator: not just
 "the scammer's next move", but **the con, not the grammar**.
 
+### How AI was used
+
+AI was the build tool, not the verdict. Google Antigravity and Gemini helped
+generate the first draft of the rule taxonomy, Hinglish variants, adversarial
+test messages, false-positive cases, and the UI copy. Every rule was then
+reviewed and tested by hand.
+
+The shipped detector is deliberately deterministic. A scam verdict has to be
+instant, explainable, private, and identical in airplane mode, so there is no
+LLM in the decision path: no hallucinated verdict, no prompt injection, no key,
+no server. The **AI-written** sample is the proof that the rules catch an
+AI-generated scam without needing an AI model at runtime.
+
 ## The differentiator: the scammer's next move
 
 Most checkers stop at "this looks suspicious". That is where the victim is most
