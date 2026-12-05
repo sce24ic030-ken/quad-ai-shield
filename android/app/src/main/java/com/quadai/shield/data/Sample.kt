@@ -1,0 +1,23 @@
+package com.quadai.shield.data
+
+import androidx.annotation.StringRes
+import com.quadai.shield.R
+
+/** Demo messages shown as chips so a judge can test the app in one tap. */
+enum class Sample(
+    @StringRes val labelRes: Int,
+    val text: String,
+) {
+    DIGITAL_ARREST(
+        labelRes = R.string.sample_digital_arrest,
+        text = "This is Inspector Sharma from the CBI digital arrest unit. A money-laundering case has been filed against your Aadhaar. Stay on this video call and transfer ₹1,50,000 to the government verification account immediately, or a warrant will be issued. Do not tell anyone.",
+    ),
+    UPI_REFUND(
+        labelRes = R.string.sample_upi_refund,
+        text = "Dear customer, your ₹2,499 UPI payment failed. To get a refund, approve the collect request from 98765 43210 or scan this QR code within 10 minutes. — Paytm Support",
+    ),
+    COURIER(
+        labelRes = R.string.sample_courier,
+        text = "India Post: Your parcel is held at customs because it contains illegal items. Pay ₹25 clearance fee at http://bit.ly/parcel-clear or your parcel will be destroyed and a case filed.",
+    ),
+}

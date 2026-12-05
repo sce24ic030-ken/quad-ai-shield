@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quad AI Shield</string>
+    <string name="tagline">Fraud Shield · On-device</string>
+    <string name="hero_title">Check before you trust.</string>
+    <string name="hero_body">Paste a suspicious SMS, WhatsApp message, or call transcript. Quad AI Shield looks for the tactics scammers use — on your device, in seconds.</string>
+
+    <string name="input_title">Suspicious message</string>
+    <string name="input_placeholder">Paste the message here…</string>
+    <string name="char_count">%1$d / %2$d characters</string>
+    <string name="clear">Clear</string>
+    <string name="analyze">Check this message</string>
+    <string name="analyzing">Checking…</string>
+
+    <string name="samples_label">Try an example</string>
+    <string name="sample_digital_arrest">Digital arrest</string>
+    <string name="sample_upi_refund">UPI refund</string>
+    <string name="sample_courier">Courier scam</string>
+
+    <string name="what_we_check">What we check</string>
+    <string name="check_1">OTP, PIN, and password requests</string>
+    <string name="check_2">Payment and UPI pressure</string>
+    <string name="check_3">Suspicious links and APKs</string>
+    <string name="check_4">Impersonation and legal threats</string>
+
+    <string name="result_title">Risk assessment</string>
+    <string name="risk_high">High risk</string>
+    <string name="risk_caution">Suspicious</string>
+    <string name="risk_safe">Looks safe</string>
+    <string name="signals_title">What we spotted</string>
+    <string name="no_signals">No common scam patterns found.</string>
+    <string name="risk_out_of">out of 100</string>
+    <string name="actions_title">What to do now</string>
+    <string name="source_on_device">Checked on your device</string>
+    <string name="source_gemini">Checked with Gemini</string>
+    <string name="explain_ai">Explain with Gemini</string>
+    <string name="explaining_ai">Asking Gemini…</string>
+    <string name="ai_error">Gemini is unavailable right now. Your on-device result still applies.</string>
+    <string name="privacy_note">Your message stays on your phone unless you tap “Explain with Gemini”.</string>
+    <string name="disclaimer">Guidance only, not legal advice. When in doubt, call 1930 or visit cybercrime.gov.in.</string>
+
+    <string name="tips_title">Stay safe</string>
+    <string name="tip_1_title">Never share OTPs</string>
+    <string name="tip_1_body">Banks, police, and delivery agents never ask for your OTP, PIN, CVV, or password.</string>
+    <string name="tip_2_title">Verify independently</string>
+    <string name="tip_2_body">Hang up and call the organisation using a number from its official website or app.</string>
+    <string name="tip_3_title">Report early</string>
+    <string name="tip_3_body">Call 1930 or file a complaint at cybercrime.gov.in. Every minute matters.</string>
+
+    <string name="footer">Built for PromptWars × Quad AI · Fraud Shield</string>
+    <string name="error_empty">Paste a message first.</string>
+    <string name="score_content_desc">Risk score %1$d out of 100. %2$s.</string>
+    <string name="result_announcement">Analysis ready. %1$s. Risk score %2$d out of 100.</string>
+</resources>
