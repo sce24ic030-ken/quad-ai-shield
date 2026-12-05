@@ -104,6 +104,7 @@ lint.
 - **Live web demo:** https://sce24ic030-ken.github.io/quad-ai-shield/
 - **Source:** https://github.com/sce24ic030-ken/quad-ai-shield
 - **Signed APK:** https://github.com/sce24ic030-ken/quad-ai-shield/releases/latest
+- **LinkedIn post (live):** https://www.linkedin.com/posts/nishanth-g-a73b7b32a_promptwars-quadai-hack2skill-share-7534893662804213760-lpl3/
 - **90-second pitch script:** https://github.com/sce24ic030-ken/quad-ai-shield/blob/main/docs/PITCH.md
 - **LinkedIn post copy:** https://github.com/sce24ic030-ken/quad-ai-shield/blob/main/docs/LINKEDIN.md
 
